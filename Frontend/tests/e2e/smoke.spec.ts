@@ -253,11 +253,16 @@ test.describe('F3: Home, About y Contact', () => {
     expect(problems).toEqual([])
   })
 
-  test('Contact: los datos pendientes no se publican', async ({ page, problems }) => {
+  test('Contact: se publican los datos entregados y ninguno pendiente', async ({ page, problems }) => {
     await page.goto('/en/contact/')
     await waitForHydration(page)
     await expect(page.locator('main h1')).toHaveText('Contact')
-    await expect(page.locator('main dl')).toHaveCount(0)
+    const fields = page.locator('main dl')
+    await expect(fields.locator('a[href^="mailto:"]')).toHaveCount(1)
+    await expect(fields.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', /^https:\/\/github\.com\//)
+    // LinkedIn y los CV siguen pendientes (C4): no dejan enlace.
+    await expect(fields.getByRole('link', { name: 'LinkedIn' })).toHaveCount(0)
+    await expect(fields.locator('a[href$=".pdf"]')).toHaveCount(0)
     await expect(page.locator('body')).not.toContainText(DEV_ONLY)
     expect(problems).toEqual([])
   })

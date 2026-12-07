@@ -234,11 +234,14 @@ describe('HomePage', () => {
     )
   })
 
-  it('en desarrollo, el correo pendiente se ve como aviso, nunca como un valor inventado', async () => {
+  it('la hoja de contacto enlaza el correo real y no muestra avisos de pendiente', async () => {
     renderAtPath('/es/', <HomePage data={empty} />)
     const contact = await screen.findByRole('region', { name: 'Contacto' })
-    expect(within(contact).getByRole('note')).toHaveTextContent(/PENDIENTE.*correo de contacto/)
-    expect(within(contact).queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
+    const mailto = within(contact)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('mailto:'))
+    expect(mailto).toHaveLength(1)
+    expect(within(contact).queryByRole('note')).not.toBeInTheDocument()
   })
 
   it('caso destacado: hoja de trabajo con su estado, la planta, la cota principal y las demás con su fuente', async () => {

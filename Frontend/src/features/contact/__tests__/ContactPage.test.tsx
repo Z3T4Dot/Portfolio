@@ -18,9 +18,11 @@ describe('ContactPage', () => {
     const notes = screen.getAllByRole('note')
     expect(notes).toHaveLength(pendingFields(site.contact).length)
     expect(screen.getByText('Correo')).toBeInTheDocument()
-    expect(notes.map((note) => note.textContent).join('\n')).toMatch(/GitHub, confirmada como pública/)
-    // Nada de mailto ni perfiles inventados mientras sean pendientes.
-    expect(screen.queryAllByRole('link')).toEqual([])
+    expect(notes.map((note) => note.textContent).join('\n')).toMatch(/perfil de LinkedIn/)
+    // Los datos entregados son enlaces reales; un perfil pendiente nunca es un enlace inventado.
+    expect(screen.getByRole('link', { name: /@/ })).toHaveAttribute('href', expect.stringMatching(/^mailto:/))
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', site.contact.github)
+    expect(screen.queryByRole('link', { name: 'LinkedIn' })).not.toBeInTheDocument()
   })
 
   it('en producción, los datos pendientes no dejan valor, etiqueta ni aviso', () => {
@@ -28,7 +30,10 @@ describe('ContactPage', () => {
     renderAtPath('/en/contact/', <ContactPage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument()
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
-    expect(screen.queryByText('Email')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /@/ })).toBeInTheDocument()
+    // LinkedIn y los CV siguen pendientes: ni enlace ni etiqueta.
+    expect(screen.queryByRole('link', { name: 'LinkedIn' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /CV|Résumé|Resume/i })).not.toBeInTheDocument()
     expect(document.body).not.toHaveTextContent(/PENDIENTE|BORRADOR/)
   })
 })
