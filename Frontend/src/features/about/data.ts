@@ -10,7 +10,7 @@ import { isPublished, visibleOnly } from '../../content/publication'
 import type { AboutMeta, AboutProse, CaseStudyMeta, Pillar, SelectedWorkMeta } from '../../content/schema'
 import { allSelectedWork } from '../../content/selected-work'
 import { caseHref, createT, type Locale } from '../../i18n'
-import { formatStagePeriod } from '../../lib/date'
+import { formatMonthPeriod, formatStagePeriod } from '../../lib/date'
 
 /** Enlace a un caso visible. Un borrador solo es visible en la vista previa, donde su página existe. */
 export interface CaseLink {
@@ -89,7 +89,8 @@ export function aboutData(locale: Locale, { includeDrafts }: Options, sources: A
       draft: !isPublished(stage),
     })),
     principles: prose.principles,
-    education: meta.education[locale],
+    // Título y periodo en una línea: "Tecnólogo en …, SENA, octubre de 2024 – julio de 2025".
+    education: `${meta.education.title[locale]}, ${formatMonthPeriod(meta.education.start, meta.education.end, locale)}`,
     hasSelectedWork: visibleOnly(sources.selectedWork, includeDrafts).length > 0,
   }
 }

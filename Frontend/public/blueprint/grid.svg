@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Cuadrícula de plano para la franja inferior (L1 por zonas). Se usa como máscara: solo cuenta la opacidad. -->
+  <g fill="none" stroke="black">
+    <path d="M24 0V120M48 0V120M72 0V120M96 0V120M0 24H120M0 48H120M0 72H120M0 96H120" stroke-width="0.8" stroke-opacity="0.42"/>
+    <path d="M0 0V120M120 0V120M0 0H120M0 120H120" stroke-width="1.4" stroke-opacity="0.75"/>
+  </g>
+  <g fill="black">
+    <circle cx="0" cy="0" r="2.6"/>
+    <circle cx="120" cy="0" r="2.6"/>
+    <circle cx="0" cy="120" r="2.6"/>
+    <circle cx="120" cy="120" r="2.6"/>
+  </g>
+</svg>

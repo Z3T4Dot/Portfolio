@@ -25,9 +25,15 @@ export const aboutMeta = {
       'Operations: I designed the pricing and cost model of an operation and its receiving, storage and dispatch processes, and led its launch.',
     ],
   },
+  // Periodo confirmado por César el 2026-10-19: de octubre de 2024 a julio de 2025.
   education: {
-    es: 'Tecnólogo en Análisis y Desarrollo de Software (ADSO), SENA, 2025',
-    en: 'Technologist in Software Analysis and Development (ADSO), SENA, 2025',
+    title: {
+      es: 'Tecnólogo en Análisis y Desarrollo de Software (ADSO), SENA',
+      en: 'Technologist in Software Analysis and Development (ADSO), SENA',
+    },
+    short: { es: 'Tecnólogo en ADSO · SENA', en: 'ADSO Technologist · SENA' },
+    start: '2024-10',
+    end: '2025-07',
   },
   // Habilidades en lista simple, sin niveles (02, 03 "Qué evitar"). La evidencia de cada pilar sale de
   // los casos visibles que lo declaran en `pillars` (CaseStudyMeta); no se repite aquí.

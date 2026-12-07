@@ -1,0 +1,917 @@
+/*
+ * Dirección M1 Cianotipo: las hojas del caso destacado (trabajo, criterio y modos de falla). Las clases
+ * compartidas salen de sheet.module.css con `composes`, sin un módulo común que partiría el CSS de la
+ * Home en otro chunk.
+ */
+.reveal {
+  composes: reveal from './sheet.module.css';
+}
+
+.src {
+  composes: src from './sheet.module.css';
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 48px;
+}
+
+.sample {
+  flex: none;
+  inline-size: 44px;
+  block-size: 16px;
+  overflow: visible;
+}
+
+/* Línea de rotura de lo sanitizado */
+.brkWrap {
+  margin-block-start: 64px;
+}
+
+.brk {
+  display: grid;
+  grid-template-columns: 50% 34px 1fr;
+  align-items: center;
+  block-size: 30px;
+}
+
+.brk span {
+  display: block;
+  border-block-start: 2.5px solid var(--s-line);
+}
+
+.brk svg {
+  display: block;
+  inline-size: 34px;
+  block-size: 30px;
+  overflow: visible;
+}
+
+.brk path {
+  fill: none;
+  stroke: var(--s-line);
+  stroke-width: 2.5;
+}
+
+.brkNote {
+  max-inline-size: 28rem;
+  margin: 8px 0 0 calc(50% + 48px);
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+  line-height: 1.35;
+}
+
+.brkNote b {
+  color: var(--s-fg);
+  font-weight: 800;
+}
+
+/* Cabecera del caso */
+.caseHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: var(--gap);
+}
+
+.caseName {
+  composes: cond from './sheet.module.css';
+  font-size: clamp(5.5rem, 11vw, 10.5rem);
+}
+
+.caseName a {
+  text-decoration: none;
+}
+
+.caseName a:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: 3px;
+}
+
+.caseSub {
+  max-inline-size: 22em;
+  margin-block-end: 6px;
+  font-size: var(--t3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block-start: 28px;
+  border-block: 1px solid var(--s-line2);
+}
+
+.status > div {
+  margin-inline-end: 28px;
+  padding: 10px 28px 10px 0;
+  border-inline-end: 1px solid var(--s-line2);
+}
+
+.status > div:last-child {
+  border-inline-end: 0;
+}
+
+.status dt {
+  color: var(--s-fg2);
+  font-size: var(--t-2);
+  font-stretch: 75%;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.status dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 22px;
+  margin: 0;
+  font-stretch: 87.5%;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* El tipo de proyecto es una palabra en minúscula ("producto"); en el cuadro va como rótulo. */
+.cap {
+  text-transform: capitalize;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+  margin-block-start: 28px;
+}
+
+/* El trazo bajo el rótulo va en un pseudo, en el lugar del borde, para poder tirarlo (ver Movimiento). */
+.facts dt {
+  position: relative;
+  margin-block-end: 8px;
+  padding-block-end: calc(6px + 2px);
+  font-size: var(--t-1);
+  font-stretch: 125%;
+  font-weight: 800;
+}
+
+.facts dt::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: 2px solid var(--s-line);
+  pointer-events: none;
+}
+
+.facts dd {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Planta: el diagrama del caso sobre la retícula, con su cota principal debajo */
+.plan,
+.cut {
+  margin-block-start: 56px;
+}
+
+.plan figure,
+.cut figure {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.dim15 {
+  position: relative;
+  margin-block-start: 48px;
+  padding-block-start: 14px;
+}
+
+.dim15::before,
+.dim15::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -30px;
+  block-size: 52px;
+  border-inline-start: 1px solid var(--s-line);
+}
+
+.dim15::before {
+  inset-inline-start: 0;
+}
+
+.dim15::after {
+  inset-inline-end: 0;
+}
+
+.dl {
+  position: relative;
+  block-size: 1px;
+  background: var(--s-line);
+}
+
+.dl::before,
+.dl::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -4px;
+  inline-size: 13px;
+  block-size: 9px;
+  background: var(--s-line);
+}
+
+.dl::before {
+  inset-inline-start: 0;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.dl::after {
+  inset-inline-end: 0;
+  clip-path: polygon(100% 50%, 0 0, 0 100%);
+}
+
+.dim15 p {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 50%;
+  padding: 0 14px;
+  background: var(--s-bg);
+  text-align: center;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.dim15 .v {
+  font-size: var(--t6);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.dim15 .l {
+  font-size: var(--t1);
+  font-stretch: 87.5%;
+  font-weight: 700;
+}
+
+.dimSrc {
+  margin-block-start: 34px;
+  text-align: center;
+}
+
+/* Cotas y lista de materiales */
+.cotas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: start;
+  gap: 40px var(--gap);
+  margin-block-start: 64px;
+}
+
+/* Igual que en los rótulos: el trazo de arriba es un pseudo en el lugar del borde. */
+.cota {
+  position: relative;
+  padding-block-start: calc(14px + 2px);
+}
+
+.cota::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  border-block-start: 2px solid var(--s-line);
+  pointer-events: none;
+}
+
+.cota .v {
+  display: block;
+  font-size: var(--t8);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.cota .l {
+  display: block;
+  margin-block-start: 6px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cota .src {
+  margin-block-start: 8px;
+}
+
+.bom {
+  grid-column: span 2;
+  overflow-x: auto;
+}
+
+.bom table {
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+}
+
+.bom caption {
+  padding-block-end: 10px;
+  font-size: var(--t-1);
+  font-stretch: 125%;
+  font-weight: 800;
+  text-align: start;
+}
+
+.bom td {
+  padding: 5px 12px 5px 0;
+  border-block-end: 1px solid var(--s-line2);
+  vertical-align: top;
+}
+
+.bom tr:first-child td {
+  border-block-start: 2px solid var(--s-line);
+}
+
+.bom td:first-child {
+  inline-size: 2.5em;
+  color: var(--s-fg2);
+}
+
+/* Otros casos y labs, en filas */
+.others {
+  margin-block-start: 56px;
+  border-block-start: 2px solid var(--s-line);
+}
+
+.others li {
+  padding-block: 16px;
+  border-block-end: 1px solid var(--s-line2);
+}
+
+.others h3 {
+  font-size: var(--t3);
+  font-stretch: 112.5%;
+}
+
+.others p {
+  max-inline-size: 48rem;
+  margin-block-start: 4px;
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+  font-weight: 700;
+}
+
+/* Criterio */
+.kicker {
+  display: block;
+  margin-block-end: 8px;
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+  font-weight: 600;
+}
+
+.statement {
+  max-inline-size: 24em;
+  font-size: var(--t6);
+  font-stretch: 100%;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+
+.dec2 {
+  max-inline-size: 44rem;
+  margin-block-start: 64px;
+  padding: 22px 24px 24px;
+  border: 2.5px solid var(--s-line);
+  background: var(--s-bg);
+}
+
+.dec2 h3 {
+  font-size: var(--t4);
+  font-stretch: 112.5%;
+  line-height: 1.1;
+}
+
+.dec2 dl {
+  margin-block-start: 16px;
+}
+
+.dec2 dt {
+  font-stretch: 87.5%;
+  font-weight: 800;
+}
+
+.dec2 dd {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+.dec2 dd b {
+  font-weight: 800;
+}
+
+.procs {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 4px;
+  margin-block-start: 20px;
+}
+
+.procs i {
+  display: block;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--s-line);
+}
+
+.procsDim {
+  position: relative;
+  block-size: 1px;
+  margin-block: 12px 8px;
+  background: var(--s-line);
+}
+
+.procsDim::before,
+.procsDim::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -4px;
+  inline-size: 11px;
+  block-size: 9px;
+  background: var(--s-line);
+}
+
+.procsDim::before {
+  inset-inline-start: 0;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.procsDim::after {
+  inset-inline-end: 0;
+  clip-path: polygon(100% 50%, 0 0, 0 100%);
+}
+
+/* Cuadro de fallas */
+.fm {
+  border: var(--ow) solid var(--s-line);
+  background: var(--s-bg);
+}
+
+.fm th,
+.fm td {
+  padding: 14px 18px 16px;
+  border: 1px solid var(--s-line2);
+  vertical-align: top;
+}
+
+.fm thead th {
+  border-block-end: 2px solid var(--s-line);
+  background: var(--s-cell);
+  font-size: var(--t-1);
+  font-stretch: 125%;
+  font-weight: 800;
+  text-align: start;
+}
+
+.fm tbody th {
+  inline-size: 20%;
+  font-size: var(--t1);
+  font-stretch: 87.5%;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: start;
+}
+
+.fm td {
+  line-height: 1.45;
+}
+
+.no {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  margin-block-end: 10px;
+  border: 1.5px solid var(--s-line);
+  border-radius: 50%;
+  font-size: var(--t-1);
+}
+
+@media (max-width: 1099px) {
+  .caseHead,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+
+  .bom {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 759px) {
+  .caseName {
+    font-size: 6.5rem;
+  }
+
+  .status {
+    flex-direction: column;
+  }
+
+  .status > div {
+    inline-size: 100%;
+    margin-inline-end: 0;
+    padding: 8px 0;
+    border-inline-end: 0;
+  }
+
+  .status > div + div {
+    border-block-start: 1px solid var(--s-line2);
+  }
+
+  .dim15 {
+    display: none;
+  }
+
+  .dimSrc {
+    margin-block-start: 16px;
+    text-align: start;
+  }
+
+  .brkNote {
+    margin-inline: 16px;
+    max-inline-size: none;
+  }
+
+  .statement {
+    font-size: var(--t3);
+  }
+
+  .dec2 {
+    padding: 18px 16px;
+  }
+
+  /* El cuadro se apila: una tarjeta por falla, con el nombre de cada columna. */
+  .fm,
+  .fm tbody,
+  .fm tr,
+  .fm th,
+  .fm td {
+    display: block;
+    inline-size: auto;
+  }
+
+  .fm {
+    border: 0;
+    background: transparent;
+  }
+
+  .fm thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .fm tbody tr {
+    padding: 6px 0 10px;
+    border: var(--ow) solid var(--s-line);
+    background: var(--s-bg);
+  }
+
+  .fm tbody tr + tr {
+    margin-block-start: 20px;
+  }
+
+  .fm th,
+  .fm td {
+    padding: 8px 14px;
+    border: 0;
+  }
+
+  .fm tbody th {
+    padding-block-end: 12px;
+    border-block-end: 1px solid var(--s-line2);
+  }
+
+  .fm td::before {
+    content: attr(data-label);
+    display: block;
+    margin-block-end: 2px;
+    color: var(--s-fg2);
+    font-size: var(--t-1);
+    font-stretch: 125%;
+    font-weight: 800;
+  }
+}
+
+/*
+ * Movimiento. Sobre la subida de .reveal, los detalles del plano se dibujan al entrar con el scroll: las
+ * casillas del estado se llenan una tras otra, los trazos de rótulos y cotas se tiran de izquierda a
+ * derecha, la cota de la planta crece del centro afuera y salta su rótulo, las cifras suben de su ranura,
+ * la tarjeta de la decisión se traza desde la esquina y marca sus procesos uno a uno, y el cuadro de fallas
+ * se llena fila a fila. Tramos en "cover" (en "entry" una pieza tan baja saltaría de golpe); la cascada
+ * sale del inicio de cada tramo, y cada grupo comparte la línea de tiempo con nombre de su contenedor. En
+ * "backwards": al terminar no queda nada puesto. Sin opacidad en el texto (el contraste se mide al cargar).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Estado: las casillas se llenan una tras otra (en móvil, de arriba abajo). */
+    .status {
+      view-timeline: --sp-status block;
+    }
+
+    .status > div {
+      animation: sp-wipe linear backwards;
+      animation-timeline: --sp-status;
+      animation-range: cover 2% cover 12%;
+    }
+
+    .status > div:nth-child(2) {
+      animation-range: cover 6% cover 16%;
+    }
+
+    .status > div:nth-child(3) {
+      animation-range: cover 10% cover 20%;
+    }
+
+    .status > div:nth-child(4) {
+      animation-range: cover 14% cover 24%;
+    }
+
+    /* Rótulos: el trazo se tira de izquierda a derecha; en tres columnas, uno detrás del otro. */
+    .facts dt {
+      view-timeline: --sp-fact block;
+    }
+
+    .facts dt::after {
+      transform-origin: left;
+      animation: sp-draw linear backwards;
+      animation-timeline: --sp-fact;
+      animation-range: cover 4% cover 14%;
+    }
+
+    /* Cota de la planta: bajan las líneas de referencia, la de cota crece del centro afuera y salta el
+       rótulo. El origen en 0 0 escala el rótulo sobre su centro (su translate lo lleva ahí). */
+    .dim15 {
+      view-timeline: --sp-dim block;
+    }
+
+    .dim15::before,
+    .dim15::after {
+      transform-origin: top;
+      animation: sp-drop linear backwards;
+      animation-timeline: --sp-dim;
+      animation-range: cover 0% cover 8%;
+    }
+
+    .dl {
+      animation: sp-spread linear backwards;
+      animation-timeline: --sp-dim;
+      animation-range: cover 4% cover 16%;
+    }
+
+    .dim15 p {
+      transform-origin: 0 0;
+      animation: sp-pop linear backwards;
+      animation-timeline: --sp-dim;
+      animation-range: cover 12% cover 22%;
+    }
+
+    /* Cotas: se tira el trazo de arriba y la cifra sube; en fila, de una cota a la siguiente. */
+    .cota {
+      view-timeline: --sp-cota block;
+    }
+
+    .cota::before {
+      transform-origin: left;
+      animation: sp-draw linear backwards;
+      animation-timeline: --sp-cota;
+      animation-range: cover 2% cover 12%;
+    }
+
+    .cota .v {
+      animation: sp-figure linear backwards;
+      animation-timeline: --sp-cota;
+      animation-range: cover 6% cover 16%;
+    }
+
+    /* Tarjeta de la decisión: se traza el borde de arriba y baja desde la esquina (reemplaza la subida de
+       .reveal). Con su misma línea de tiempo, cuando ya está trazada, los procesos se marcan uno a uno y
+       su cota crece del centro. */
+    .dec2 {
+      view-timeline: --sp-card block;
+    }
+
+    .dec2.reveal {
+      animation: sp-card linear backwards;
+      animation-timeline: --sp-card;
+      animation-range: cover 6% cover 26%;
+    }
+
+    /* Un punto de tramo por cuadro. Índice: 5 × grupo + resto. */
+    .procs i {
+      --i: calc(var(--g, 0) * 5 + var(--k, 0));
+
+      animation: sp-mark linear backwards;
+      animation-timeline: --sp-card;
+      animation-range: cover calc(20% + var(--i) * 1%) cover calc(24% + var(--i) * 1%);
+    }
+
+    .procs i:nth-child(5n + 2) {
+      --k: 1;
+    }
+
+    .procs i:nth-child(5n + 3) {
+      --k: 2;
+    }
+
+    .procs i:nth-child(5n + 4) {
+      --k: 3;
+    }
+
+    .procs i:nth-child(5n + 5) {
+      --k: 4;
+    }
+
+    .procs i:nth-child(n + 6) {
+      --g: 1;
+    }
+
+    .procs i:nth-child(n + 11) {
+      --g: 2;
+    }
+
+    .procsDim {
+      animation: sp-spread linear backwards;
+      animation-timeline: --sp-card;
+      animation-range: cover 32% cover 40%;
+    }
+
+    /* Cuadro de fallas: cada fila se llena de izquierda a derecha al entrar, una tras otra, y salta el
+       globo del número. En móvil, tarjetas: cada casilla entra sola. */
+    .fm tbody th,
+    .fm tbody td {
+      animation: sp-wipe linear backwards;
+      animation-timeline: view();
+      animation-range: cover 4% cover 14%;
+    }
+
+    .no {
+      animation: sp-pop linear backwards;
+      animation-timeline: view();
+      animation-range: cover 6% cover 14%;
+    }
+
+    @media (min-width: 760px) {
+      .cota:nth-child(2)::before {
+        animation-range: cover 6% cover 16%;
+      }
+
+      .cota:nth-child(2) .v {
+        animation-range: cover 10% cover 20%;
+      }
+
+      .cota:nth-child(3)::before {
+        animation-range: cover 10% cover 20%;
+      }
+
+      .cota:nth-child(3) .v {
+        animation-range: cover 14% cover 24%;
+      }
+
+      .fm tbody td:nth-child(2) {
+        animation-range: cover 6% cover 16%;
+      }
+
+      .fm tbody td:nth-child(3) {
+        animation-range: cover 8% cover 18%;
+      }
+
+      .fm tbody td:nth-child(4) {
+        animation-range: cover 10% cover 20%;
+      }
+
+      .fm tbody td:nth-child(5) {
+        animation-range: cover 12% cover 22%;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .facts > div:nth-child(2) dt::after {
+        animation-range: cover 8% cover 18%;
+      }
+
+      .facts > div:nth-child(3) dt::after {
+        animation-range: cover 12% cover 22%;
+      }
+    }
+  }
+}
+
+@keyframes sp-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sp-draw {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes sp-drop {
+  from {
+    scale: 1 0;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+/* Del centro afuera; el margen vertical deja ver las puntas de flecha. */
+@keyframes sp-spread {
+  from {
+    clip-path: inset(-6px 50%);
+  }
+
+  to {
+    clip-path: inset(-6px 0);
+  }
+}
+
+@keyframes sp-pop {
+  from {
+    scale: 0;
+  }
+
+  70% {
+    scale: 1.08;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+/* La cifra sube de una ranura fija: el recorte baja lo mismo que sube la cifra. Márgenes de 0,2em porque
+   el interlineado de 0,9 saca los trazos de la caja. */
+@keyframes sp-figure {
+  from {
+    clip-path: inset(calc(-100% - 0.6em) -0.2em calc(100% + 0.2em));
+    translate: 0 calc(100% + 0.4em);
+  }
+
+  to {
+    clip-path: inset(-0.2em);
+    translate: 0 0;
+  }
+}
+
+/* Primero el borde de arriba, de izquierda a derecha; después baja el resto. */
+@keyframes sp-card {
+  from {
+    clip-path: inset(0 100% calc(100% - 2.5px) 0);
+  }
+
+  35% {
+    clip-path: inset(0 0 calc(100% - 2.5px) 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sp-mark {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}

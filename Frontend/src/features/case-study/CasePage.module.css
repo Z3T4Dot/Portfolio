@@ -14,6 +14,7 @@
 
 .title {
   max-inline-size: var(--measure-lede);
+  view-transition-name: page-title;
 }
 
 .kind {

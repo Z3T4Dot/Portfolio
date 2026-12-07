@@ -56,8 +56,15 @@ function CaseRow({ item }: { item: WorkItem }) {
       </dl>
       <div className={styles.tags}>
         <StatusTag state={item.existence}>{t(`existence.${item.existence}`)}</StatusTag>
+        {/* Un lab se presenta como lab, nunca como producto (00: REAL · lab). */}
+        {item.projectKind === 'lab' ? <span className={styles.kindTag}>{labTag(t('projectKind.lab'))}</span> : null}
         <ClassificationTag>{t(`confidentiality.${item.confidentiality}`)}</ClassificationTag>
       </div>
     </li>
   )
+}
+
+/** "lab" → "Lab": la etiqueta empieza en mayúscula, como las demás. */
+function labTag(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`
 }

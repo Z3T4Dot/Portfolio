@@ -1,0 +1,421 @@
+/*
+ * Dirección M1 Cianotipo, a sangre: la hoja de plano ocupa todo el ancho, sin marco, y el contenido va
+ * en una columna centrada. Tres juegos de tinta: cianotipo (blanco sobre azul de Prusia), copia diazo
+ * (azul sobre papel) y noche (la hoja de cierre). light-dark() deja que el tema decida: en claro la
+ * hoja "a" es diazo y la "b" cianotipo; en oscuro, al revés. Dentro de cada hoja se redefinen los
+ * tokens globales para que los componentes compartidos dibujen con su tinta.
+ */
+.sheet {
+  /* Escala de la hoja (raíz de 2 por octava), columna y espacios */
+  --t-2: 0.75rem;
+  --t-1: 0.8125rem;
+  --t0: 1rem;
+  --t1: 1.1875rem;
+  --t2: 1.4142rem;
+  --t3: 1.6818rem;
+  --t4: 2rem;
+  --t5: 2.3784rem;
+  --t6: 2.8284rem;
+  --t7: 3.3636rem;
+  --t8: 4rem;
+  --ow: 3px;
+  --pad: 48px;
+  --gap: 40px;
+  --py: clamp(72px, 8vw, 120px);
+
+  /* Componentes compartidos (Diagram, Button, DevMarks) con la tinta de la hoja. */
+  --paper: var(--s-bg);
+  --surface: var(--s-bg);
+  --surface-2: var(--s-cell);
+  --ink: var(--s-fg);
+  --muted: var(--s-fg2);
+  --line: var(--s-line2);
+  --line-strong: var(--s-line2);
+  --line-ui: var(--s-line);
+  --accent: var(--s-accent);
+  --accent-wash: var(--s-hl);
+  --s-grid: color-mix(in srgb, var(--s-line2) 9%, transparent);
+  --s-grid2: color-mix(in srgb, var(--s-line2) 20%, transparent);
+
+  position: relative;
+  isolation: isolate;
+  /* El nombre y sus líneas de construcción sangran a propósito: el borde de la página los corta, sin
+     scroll horizontal (clip no crea un contenedor de scroll). */
+  overflow-x: clip;
+  padding-block: var(--py);
+  background-color: var(--s-bg);
+  background-image: var(--s-grain);
+  color: var(--s-fg);
+  font-size: var(--t0);
+  line-height: 1.5;
+}
+
+/* Hoja "a": diazo en claro, cianotipo en oscuro. */
+.a,
+.c {
+  --s-bg: light-dark(var(--bp-paper), var(--bp-prussian));
+  --s-fg: light-dark(var(--bp-ink), var(--bp-white));
+  --s-fg2: light-dark(var(--bp-prussian), var(--bp-sky));
+  --s-line: light-dark(var(--bp-prussian), var(--bp-white));
+  --s-line2: light-dark(var(--bp-cobalt), var(--bp-sky));
+  --s-cell: light-dark(var(--bp-white), var(--bp-night));
+  --s-hl: light-dark(var(--bp-mist), var(--bp-cobalt));
+  --s-accent: light-dark(var(--bp-cobalt), var(--bp-sky));
+  --s-grain: url('/blueprint/grain-paper.svg');
+}
+
+/* Hoja "b": cianotipo en claro, diazo en oscuro. */
+.b {
+  --s-bg: light-dark(var(--bp-prussian), var(--bp-paper));
+  --s-fg: light-dark(var(--bp-white), var(--bp-ink));
+  --s-fg2: light-dark(var(--bp-sky), var(--bp-prussian));
+  --s-line: light-dark(var(--bp-white), var(--bp-prussian));
+  --s-line2: light-dark(var(--bp-sky), var(--bp-cobalt));
+  --s-cell: light-dark(var(--bp-night), var(--bp-white));
+  --s-hl: light-dark(var(--bp-cobalt), var(--bp-mist));
+  --s-accent: light-dark(var(--bp-sky), var(--bp-cobalt));
+  --s-grain: url('/blueprint/grain-cyan.svg');
+}
+
+/* Hoja "c" (cierre): diazo en claro, noche en oscuro. */
+.c {
+  --s-bg: light-dark(var(--bp-paper), var(--bp-night));
+  --s-cell: light-dark(var(--bp-white), var(--bp-prussian));
+}
+
+/* El grano no es un color: se cambia con el tema por selector. */
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .a,
+  :global(:root:not([data-theme='light'])) .c {
+    --s-grain: url('/blueprint/grain-cyan.svg');
+  }
+
+  :global(:root:not([data-theme='light'])) .b {
+    --s-grain: url('/blueprint/grain-paper.svg');
+  }
+}
+
+:global(:root[data-theme='dark']) .a,
+:global(:root[data-theme='dark']) .c {
+  --s-grain: url('/blueprint/grain-cyan.svg');
+}
+
+:global(:root[data-theme='dark']) .b {
+  --s-grain: url('/blueprint/grain-paper.svg');
+}
+
+/* La columna del contenido: 1280px de ancho útil, con su margen lateral. */
+.inner {
+  max-inline-size: calc(1280px + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+/* Retícula de 24 y 120 en toda la hoja. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--s-grid2) 1px, transparent 1px), linear-gradient(90deg, var(--s-grid2) 1px, transparent 1px),
+    linear-gradient(var(--s-grid) 1px, transparent 1px), linear-gradient(90deg, var(--s-grid) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+}
+
+/* Base de la hoja: sin especificidad, para que las clases de cada bloque manden. */
+:where(.sheet) :where(h1, h2, h3, h4) {
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+:where(.sheet) :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+:where(.sheet) a {
+  color: inherit;
+}
+
+:where(.sheet) table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.sheet :focus-visible {
+  outline: 3px solid var(--s-fg);
+  outline-offset: 3px;
+}
+
+/* Tipos compartidos: condensado de 62 % (nombres y cifras) y ancho de 125 % (títulos de hoja). */
+.cond {
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+}
+
+.wide {
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.src {
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+  line-height: 1.4;
+}
+
+.src b {
+  color: var(--s-fg);
+  font-weight: 700;
+}
+
+/* Cabecera de hoja. El trazo grueso va en ::after (no en el borde) para poder dibujarlo al entrar: ocupa
+   el mismo sitio y grosor. Es borde y no fondo para que siga visible con colores forzados. */
+.head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--gap);
+  margin-block-end: 40px;
+  padding-block-end: calc(24px + var(--ow));
+}
+
+.head::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: var(--ow) solid var(--s-line);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.ztag {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 24px;
+  margin-block-end: 20px;
+  padding: 2px 8px;
+  border: 1px solid var(--s-line2);
+  background: var(--s-bg);
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 75%;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ztag b {
+  color: var(--s-fg);
+  font-stretch: 87.5%;
+  font-weight: 800;
+}
+
+.title {
+  composes: wide;
+  font-size: var(--t7);
+}
+
+.meta {
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+  line-height: 1.45;
+  text-align: end;
+}
+
+.meta b {
+  display: block;
+  color: var(--s-fg);
+  font-size: var(--t0);
+  font-weight: 700;
+}
+
+/* Líneas del contrato */
+.box {
+  display: block;
+  inline-size: 96px;
+  block-size: 56px;
+  overflow: visible;
+}
+
+.lt {
+  fill: none;
+  stroke: var(--s-line);
+  stroke-width: 2.5;
+}
+
+.exp {
+  stroke-dasharray: 12 6;
+}
+
+.plan {
+  stroke-dasharray: 28 5 4 5 4 5;
+}
+
+/*
+ * Movimiento. Al entrar cada hoja con el scroll, su retícula se dibuja de izquierda a derecha y sus bloques
+ * (.reveal) suben al aparecer. La cabecera entra en cascada: rótulo, título (de izquierda a derecha), nota
+ * y, al final, el trazo grueso. Cada pieza es su propio sujeto, con tramo en "cover" (parte de la ventana:
+ * en "entry" el rótulo y el trazo, tan bajos, saltarían de golpe); el orden sale de su posición. En
+ * "backwards": al terminar se sueltan y no queda clip-path. Sin opacidad en el texto (el contraste se mide
+ * al cargar). Todo es CSS, sin JS, y nada se mueve con "reducir movimiento".
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sheet::before {
+      animation: draw-grid linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+
+    .ztag {
+      animation: tag-in linear backwards;
+      animation-timeline: view();
+      animation-range: cover 0% cover 10%;
+    }
+
+    .title {
+      animation: wipe-in linear backwards;
+      animation-timeline: view();
+      animation-range: cover 0% cover 15%;
+    }
+
+    .meta {
+      animation: note-in linear backwards;
+      animation-timeline: view();
+      animation-range: cover 6% cover 18%;
+    }
+
+    .head::after {
+      animation: draw-rule linear backwards;
+      animation-timeline: view();
+      animation-range: cover 0% cover 18%;
+    }
+  }
+}
+
+@keyframes draw-grid {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes tag-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+    translate: -8px 0;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+
+/* Márgenes negativos: el título (interlineado 1) saca acentos y descendentes de su caja. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(-0.3em calc(100% + 0.3em) -0.3em -0.3em);
+    translate: 0 8px;
+  }
+
+  to {
+    clip-path: inset(-0.3em);
+    translate: 0 0;
+  }
+}
+
+@keyframes note-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 6px;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+
+@keyframes draw-rule {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@media (max-width: 1099px) {
+  .sheet {
+    --pad: 28px;
+    --gap: 28px;
+  }
+
+  .title {
+    font-size: var(--t6);
+  }
+}
+
+@media (max-width: 759px) {
+  .sheet {
+    --ow: 2px;
+    --pad: 16px;
+    --gap: 20px;
+    --py: 56px;
+  }
+
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+    margin-block-end: 28px;
+  }
+
+  .title {
+    font-size: var(--t4);
+  }
+
+  .meta {
+    text-align: start;
+  }
+}

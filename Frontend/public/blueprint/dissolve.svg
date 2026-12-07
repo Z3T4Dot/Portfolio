@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300" preserveAspectRatio="none">
+  <!-- Máscara que desintegra el plano hacia arriba (L1 por zonas): alfa = 9 × (1,35 × degradado − ruido).
+       Abajo queda entero, al medio en grano y arriba nada. El ruido se repite sin costuras a lo ancho. -->
+  <defs>
+    <linearGradient id="fade" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="white" stop-opacity="0.5"/>
+      <stop offset="0.3" stop-color="white" stop-opacity="1"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="dissolve" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="11" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0" result="grain"/>
+      <feComposite in="SourceGraphic" in2="grain" operator="arithmetic" k1="0" k2="1.35" k3="-1" k4="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="9" intercept="0"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="300" fill="url(#fade)" filter="url(#dissolve)"/>
+</svg>

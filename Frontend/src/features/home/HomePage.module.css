@@ -1,133 +1,1041 @@
-/* Blueprint 03 §Hero de la Home (nombre en display al 125 %; rol en columnas 1–4 y posicionamiento en
-   5–11 desde 1024px), §Tipografía, §Espaciado (secciones separadas con espacio, no con cajas) y
-   §Componentes visuales (CaseRow: toda la fila es un enlace; hover a --surface-2). */
-.page {
+/*
+ * Dirección M1 Cianotipo: las hojas de la Home. El marco, las tintas y la cabecera de cada hoja viven
+ * en sheet.module.css; aquí, lo propio de cada hoja. La hoja de inicio se dibuja una vez al cargar
+ * (trazo del nombre, líneas de construcción, línea de llamada y, en orden, la llamada y los CTA) y el
+ * nombre se despide con el scroll; las demás suben con el scroll y la trayectoria se traza sola.
+ */
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 32px;
+}
+
+/* Hoja de inicio: más cerca del header. section gana a la regla general de la hoja (sheet.module.css). */
+section.hero {
+  padding-block-start: clamp(32px, 4vw, 56px);
+}
+
+.heroIn {
+  --en: calc((100cqw + 2 * var(--pad) - 12px) / 4.715);
+
+  container-type: inline-size;
   display: grid;
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1.4142fr) minmax(0, 1fr);
+  grid-template-areas:
+    'meta meta'
+    'name name'
+    'call ctas'
+    'foot foot';
+  column-gap: var(--gap);
 }
 
-.hero {
-  display: grid;
-  gap: var(--space-7);
-  padding-block: var(--space-6) var(--space-4);
-}
-
-.name {
-  font-size: var(--step-display);
-  font-stretch: var(--width-display);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display);
-}
-
-.line {
-  display: block;
-}
-
-.intro {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.role {
-  font-size: var(--step-1);
-  font-weight: 600;
-  line-height: var(--leading-secondary);
-}
-
-.positioning {
-  max-inline-size: var(--measure-lede);
-  font-size: var(--step-2);
+.heroMeta {
+  grid-area: meta;
+  margin-block-end: 10px;
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
   line-height: 1.35;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-6);
-}
-
-.section {
-  display: grid;
-  align-content: start;
-  gap: var(--space-5);
-}
-
-.text {
-  max-inline-size: var(--measure-lede);
-}
-
-.muted {
-  max-inline-size: var(--measure-lede);
-  color: var(--muted);
-}
-
-.rows {
-  display: grid;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
+.nameWrap {
+  grid-area: name;
   position: relative;
+  container-type: inline-size;
+  margin: 0 calc(-1 * var(--pad) + 6px);
+}
+
+.name,
+.nameTrace {
+  font-size: calc(100cqw / 4.715);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.004em;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+
+.name {
+  position: relative;
+  z-index: 1;
+  color: var(--s-fg);
+  /* Elemento compartido del cambio de ruta (base.css): el nombre viaja al título de la página nueva. */
+  view-transition-name: page-title;
+}
+
+.w {
+  display: inline;
+}
+
+.nameTrace {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 0;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--s-line2);
+  transform: translate(0.045em, -0.055em);
+}
+
+.cons {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  font-size: calc(100cqw / 4.715);
+  pointer-events: none;
+}
+
+.cl {
+  position: absolute;
+  inset-inline: -14px;
+  block-size: 0;
+  border-block-start: 1px solid var(--s-line2);
+}
+
+.cl em {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 5px;
+  padding-inline-start: 6px;
+  background: var(--s-bg);
+  color: var(--s-fg2);
+  font-size: 12px;
+  font-stretch: 75%;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.clCap {
+  inset-block-start: 0.025em;
+}
+
+.clX {
+  inset-block-start: 0.196em;
+  opacity: 0.45;
+}
+
+.clX em {
+  display: none;
+}
+
+.clBase {
+  inset-block-start: 0.726em;
+}
+
+.clBase em {
+  inset-block: 5px auto;
+}
+
+.callout {
+  grid-area: call;
+  position: relative;
+  margin-block-start: 56px;
+}
+
+.leader {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(-0.16 * var(--en) - 56px);
+  inset-inline-start: 0;
+  inline-size: calc(1.92 * var(--en) - var(--pad) + 6px);
+  block-size: calc(0.16 * var(--en) + 42px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ld {
+  fill: none;
+  stroke: var(--s-line);
+  stroke-width: 1.5;
+}
+
+.dot {
+  fill: var(--s-bg);
+  stroke: var(--s-line);
+  stroke-width: 2.5;
+}
+
+.role {
+  font-size: var(--t5);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.pos {
+  max-inline-size: 30em;
+  margin-block-start: 14px;
+  font-size: var(--t3);
+  font-weight: 500;
+  line-height: 1.28;
+}
+
+.ctas {
+  grid-area: ctas;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-block-start: 56px;
+}
+
+.ctas > a {
+  justify-content: space-between;
+  min-block-size: 60px;
+  font-size: var(--t1);
+}
+
+.ctaNote {
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+}
+
+.ctaNote a {
+  color: var(--s-fg);
+  font-weight: 600;
+}
+
+.heroFoot {
+  grid-area: foot;
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--space-3);
-  border-block-start: 1px solid var(--line);
-  transition: background-color var(--duration-quick) var(--ease);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: end;
+  column-gap: var(--gap);
+  margin-block-start: 48px;
 }
 
-.row:last-child {
-  border-block-end: 1px solid var(--line);
+.legend h2,
+.index h2 {
+  margin-block-end: 18px;
+  font-size: var(--t2);
+  font-stretch: 125%;
+  font-weight: 800;
 }
 
-.row:has(.rowLink:hover) {
-  background: var(--surface-2);
+.legend ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 24px;
 }
 
-.rowTitle {
-  font-size: var(--step-1);
+.legend li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: start;
+  column-gap: 14px;
 }
 
-.rowLink {
-  color: inherit;
+.legend b {
+  display: block;
+  font-size: var(--t1);
+  font-stretch: 87.5%;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.legend li span {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  line-height: 1.35;
+}
+
+.legendFoot {
+  margin-block-start: 16px;
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+}
+
+.index ol {
+  border-block-start: 1px solid var(--s-line2);
+}
+
+.index li {
+  border-block-end: 1px solid var(--s-line2);
+}
+
+.index a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-block-size: 30px;
+  padding-block-start: 6px;
+  font-size: var(--t-1);
+  font-weight: 600;
   text-decoration: none;
 }
 
-/* El área del enlace cubre toda la fila; el foco sigue en el enlace (anillo de base.css). */
-.rowLink::after {
+.dots {
+  flex: 1;
+  min-inline-size: 12px;
+  border-block-end: 1px dotted var(--s-line2);
+  translate: 0 -3px;
+}
+
+.zref {
+  flex: none;
+  color: var(--s-fg2);
+  font-size: var(--t-2);
+  font-stretch: 75%;
+  font-weight: 600;
+}
+
+.index a:hover .t {
+  text-decoration-line: underline;
+}
+
+/* Al pasar o enfocar: la guía de puntos toma la tinta de la línea llena y el número avanza 2px. */
+.index a:hover .dots,
+.index a:focus-visible .dots {
+  border-block-end-color: var(--s-line);
+}
+
+.index a:hover .zref,
+.index a:focus-visible .zref {
+  translate: 2px 0;
+}
+
+/* Cajetín */
+.cajetin {
+  align-self: end;
+  border: var(--ow) solid var(--s-line);
+  background: var(--s-cell);
+  color: var(--s-fg);
+}
+
+.cjTop {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 16px;
+  padding: 14px 18px 12px;
+  border-block-end: 1px solid var(--s-line2);
+}
+
+.cjName {
+  font-size: var(--t7);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.cjRole {
+  margin-block-start: 6px;
+  font-stretch: 87.5%;
+  font-weight: 600;
+}
+
+.cjRoot {
+  display: block;
+  inline-size: 44px;
+  block-size: 62px;
+  overflow: visible;
+}
+
+.c {
+  fill: none;
+  stroke: var(--s-line2);
+  stroke-width: 1;
+}
+
+.k {
+  fill: none;
+  stroke: var(--s-line);
+  stroke-width: 1.5;
+}
+
+.cjFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cjFields > div {
+  padding: 8px 18px 9px;
+  border-block-end: 1px solid var(--s-line2);
+}
+
+.cjFields > div:nth-child(even) {
+  border-inline-start: 1px solid var(--s-line2);
+}
+
+.cjFields > div:last-child {
+  border-block-end: 0;
+}
+
+.cjFields dt {
+  color: var(--s-fg2);
+  font-size: var(--t-2);
+  font-stretch: 75%;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cjFields dd {
+  margin: 0;
+  font-stretch: 87.5%;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Cómo pienso */
+.rows {
+  border-block-start: 2px solid var(--s-line);
+}
+
+.rows li {
+  padding-block: 16px;
+  border-block-end: 1px solid var(--s-line2);
+}
+
+.rows h3 {
+  font-size: var(--t2);
+  font-stretch: 112.5%;
+}
+
+.rows p {
+  max-inline-size: 48rem;
+  margin-block-start: 4px;
+  color: var(--s-fg2);
+}
+
+/* Seguridad: el juego, que es lo principal, y al lado el laboratorio real detrás */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4142fr) minmax(0, 1fr);
+  align-items: stretch;
+  column-gap: var(--gap);
+}
+
+.split > section + section {
+  padding-inline-start: var(--gap);
+  border-inline-start: var(--ow) solid var(--s-line);
+}
+
+.leadName {
+  font-size: clamp(4.5rem, 9vw, 8.5rem);
+}
+
+.nextName {
+  font-size: var(--t6);
+}
+
+.sub {
+  margin-block-start: 12px;
+  font-size: var(--t3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.body {
+  max-inline-size: 34em;
+  margin-block-start: 20px;
+  font-size: var(--t1);
+  line-height: 1.5;
+}
+
+/* Trayectoria a escala */
+.tl {
+  position: relative;
+  margin-block-start: 12px;
+}
+
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.plot {
+  position: relative;
+}
+
+.tlGrid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.tlGrid span {
+  flex: 1 1 0;
+  border-inline-start: 1px solid var(--s-grid2);
+}
+
+.tlGrid span:last-child {
+  border-inline-end: 1px solid var(--s-grid2);
+}
+
+.dims {
+  position: relative;
+}
+
+.dims li {
+  position: relative;
+}
+
+/* La marca de borrador (solo en desarrollo) va al pie de su cota, sin mover el dibujo. */
+.dims li > span + span {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 16px;
+}
+
+.dim {
+  display: block;
+  inline-size: 100%;
+  block-size: 76px;
+  overflow: visible;
+}
+
+.dim text {
+  fill: var(--s-fg);
+  paint-order: stroke;
+  stroke: var(--s-bg);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+.dimTitle {
+  font-size: var(--t1);
+  font-stretch: 87.5%;
+  font-weight: 800;
+}
+
+.dimPeriod {
+  fill: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+}
+
+.ext,
+.dl {
+  fill: none;
+  stroke: var(--s-line);
+  stroke-width: 1.5;
+}
+
+.head {
+  fill: var(--s-line);
+}
+
+.open {
+  fill: none;
+  stroke: var(--s-line);
+  stroke-width: 1.5;
+}
+
+.axis {
+  display: block;
+  inline-size: 100%;
+  block-size: 3px;
+  margin-block-start: 18px;
+  overflow: visible;
+}
+
+.axis line {
+  stroke: var(--s-line);
+  stroke-width: 1.25;
+  stroke-dasharray: 24 5 3 5;
+}
+
+.months {
+  position: relative;
+  display: flex;
+}
+
+.months li {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: 30px;
+  padding: 8px 0 0 6px;
+  overflow: hidden;
+  border-inline-start: 1.5px solid var(--s-line);
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.months li:last-child {
+  border-inline-end: 1.5px solid var(--s-line);
+}
+
+.months span {
+  display: block;
+  color: var(--s-fg);
+  font-weight: 700;
+}
+
+.scale {
+  margin-block-start: 22px;
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+}
+
+.scaleBar {
+  display: block;
+  inline-size: 100%;
+  block-size: 10px;
+  margin-block-end: 6px;
+  overflow: visible;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-block-start: 10px;
+  color: var(--s-fg2);
+  font-size: var(--t-1);
+  font-stretch: 87.5%;
+}
+
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key svg {
+  inline-size: 44px;
+  block-size: 12px;
+  overflow: visible;
+}
+
+/* Contacto: la última hoja, con el cajetín abajo a la derecha */
+.footGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4142fr) minmax(0, 1fr);
+  align-items: end;
+  column-gap: var(--gap);
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block-start: 2px solid var(--s-line);
+}
+
+.contact li {
+  position: relative;
+  border-block-end: 1px solid var(--s-line2);
+}
+
+/* El enlace mide lo que su texto, para que el subrayado también; ::before devuelve el clic a la celda. */
+.contact a {
+  display: flex;
+  align-items: center;
+  inline-size: fit-content;
+  min-block-size: 84px;
+  font-size: var(--t4);
+  font-stretch: 112.5%;
+  font-weight: 800;
+  text-decoration: none;
+  /* Subrayado de 2px como fondo, ≈ 0.18em bajo la línea base: se traza de izquierda a derecha. */
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(50% + 0.52em);
+  background-size: 0% 2px;
+}
+
+.contact a::before {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.contact a:hover,
+.contact a:focus-visible {
+  background-size: 100% 2px;
 }
 
-@media (min-width: 1024px) {
-  .page {
-    gap: var(--space-9);
+/* Colores forzados descartan los degradados: vuelve el subrayado de texto. */
+@media (forced-colors: active) {
+  .contact a:hover,
+  .contact a:focus-visible {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+.foot .cjName {
+  font-size: var(--t5);
+}
+
+/* Movimiento: el dibujo de la hoja de inicio, una sola vez al cargar; las transiciones al pasar; y, con
+   el scroll, la salida del nombre y la trayectoria. Con "reducir movimiento", todo en su estado final. */
+@media (prefers-reduced-motion: no-preference) {
+  .nameTrace {
+    animation: wipe 0.9s 0.35s cubic-bezier(0.55, 0, 0.25, 1) both;
   }
 
-  .hero {
-    padding-block-start: var(--space-8);
+  .cl {
+    animation: grow 0.8s 0.45s cubic-bezier(0.55, 0, 0.25, 1) both;
   }
 
-  .intro {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
-    align-items: start;
+  .ld {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 0.3s 1.05s ease-in forwards;
+  }
+
+  .ld2 {
+    animation: draw 0.3s 1.32s ease-out forwards;
+  }
+
+  .dot {
+    animation: appear 0.2s 0.95s both;
+  }
+
+  /* Alrededor del nombre llegan en orden la cota, la llamada, los CTA y, al pie, convenciones, índice y
+     cajetín; todo queda quieto a los 1.6s. Recorte y translate, sin opacidad: cada cuadro tiene el
+     contraste final. Solo relleno hacia atrás: al terminar no queda nada fijado (el :active del botón y
+     su anillo de foco siguen libres). */
+  .heroMeta,
+  .role,
+  .pos,
+  .ctas > a,
+  .ctaNote,
+  .heroFoot {
+    animation: arrive 0.45s var(--ease) backwards;
+  }
+
+  .heroMeta {
+    animation-delay: 0.2s;
   }
 
   .role {
-    grid-column: 1 / span 4;
+    animation-delay: 0.55s;
   }
 
-  .positioning {
-    grid-column: 5 / span 7;
+  .pos {
+    animation-delay: 0.7s;
+  }
+
+  .ctas > a:nth-child(1) {
+    animation-delay: 0.85s;
+  }
+
+  .ctas > a:nth-child(2) {
+    animation-delay: 0.95s;
+  }
+
+  .ctaNote {
+    animation-delay: 1.05s;
+  }
+
+  .heroFoot {
+    animation-delay: 1.15s;
+  }
+
+  .dots {
+    transition: border-color var(--duration-expand) var(--ease);
+  }
+
+  .zref {
+    transition: translate var(--duration-expand) var(--ease);
+  }
+
+  .contact a {
+    transition: background-size var(--duration-expand) var(--ease);
+  }
+
+  /* Con el scroll (sin soporte, todo queda en su estado final) */
+  @supports (animation-timeline: view()) {
+    /* Al salir la hoja de inicio, el trazo del nombre se separa un poco más del nombre: el desfase de
+       calco se abre. El nombre no se mueve, así el punto de la línea de llamada sigue sobre él. Solo
+       transform; la hoja recorta en x, sin scroll horizontal. */
+    .nameWrap {
+      view-timeline: --hero-name block;
+    }
+
+    .nameTrace {
+      animation:
+        wipe 0.9s 0.35s cubic-bezier(0.55, 0, 0.25, 1) both,
+        drift linear both;
+      animation-timeline: auto, --hero-name;
+      animation-range:
+        normal,
+        exit 0% exit 100%;
+    }
+
+    /* Trayectoria: cada cota y el eje se trazan de izquierda a derecha al entrar (el li ya sube con
+       .reveal); las marcas de los meses bajan del eje por tramos de cuatro, de izquierda a derecha. */
+    .dim,
+    .axis {
+      animation: trace linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 30%;
+    }
+
+    .months li {
+      animation: tick linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 12%;
+    }
+
+    .months li:nth-child(n + 5) {
+      animation-range: cover 5% cover 17%;
+    }
+
+    .months li:nth-child(n + 9) {
+      animation-range: cover 10% cover 22%;
+    }
+
+    .months li:nth-child(n + 13) {
+      animation-range: cover 15% cover 27%;
+    }
+
+    .months li:nth-child(n + 17) {
+      animation-range: cover 20% cover 32%;
+    }
+
+    .months li:nth-child(n + 21) {
+      animation-range: cover 25% cover 37%;
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    clip-path: inset(100% -12px -12px);
+    translate: 0 12px;
+  }
+
+  to {
+    clip-path: inset(-12px);
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0.04em -0.06em;
+  }
+}
+
+/* Recortes con holgura: ni el trazo de las líneas ni las puntas de flecha quedan cortados al final. */
+@keyframes trace {
+  from {
+    clip-path: inset(-8px 100% -8px 0);
+  }
+
+  to {
+    clip-path: inset(-8px);
+  }
+}
+
+/* En el móvil el año de cada enero sobresale a la derecha de su marca: holgura de 4em. */
+@keyframes tick {
+  from {
+    clip-path: inset(0 -4em 100% 0);
+  }
+
+  to {
+    clip-path: inset(0 -4em -4px 0);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 -2% 0 0);
+  }
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(-24px 100% -24px 0);
+  }
+
+  to {
+    clip-path: inset(-24px 0 -24px 0);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tableta */
+@media (max-width: 1099px) {
+  .heroIn {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'meta' 'name' 'call' 'ctas' 'foot';
+  }
+
+  .ctas {
+    flex-flow: row wrap;
+    margin-block-start: 28px;
+  }
+
+  .heroFoot {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 40px;
+  }
+
+  .heroFoot .cajetin {
+    grid-column: 1 / -1;
+  }
+
+  .split,
+  .footGrid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 48px;
+  }
+
+  .split > section + section {
+    padding-block-start: 48px;
+    padding-inline-start: 0;
+    border-block-start: var(--ow) solid var(--s-line);
+    border-inline-start: 0;
+  }
+}
+
+/* Móvil */
+@media (max-width: 759px) {
+  section.hero {
+    padding-block-start: 28px;
+  }
+
+  .heroIn {
+    --en: calc((100cqw + 2 * var(--pad) - 4px) / 2.53);
+  }
+
+  .nameWrap {
+    margin: 0 calc(-1 * var(--pad) + 2px);
+  }
+
+  .name,
+  .nameTrace,
+  .cons {
+    font-size: calc(100cqw / 2.53);
+  }
+
+  .name,
+  .nameTrace {
+    line-height: 0.8;
+  }
+
+  .w {
+    display: block;
+  }
+
+  .clCap {
+    inset-block-start: 0.035em;
+  }
+
+  .clBase {
+    inset-block-start: 0.735em;
+  }
+
+  .clX,
+  .cl em {
+    display: none;
+  }
+
+  .callout {
+    margin-block-start: 44px;
+  }
+
+  .leader {
+    inset-block-start: calc(-0.13 * var(--en) - 44px);
+    inline-size: calc(0.44 * var(--en) - var(--pad) + 2px);
+    block-size: calc(0.13 * var(--en) + 30px);
+  }
+
+  .role {
+    font-size: var(--t3);
+  }
+
+  .pos {
+    font-size: var(--t1);
+  }
+
+  .ctas {
+    flex-direction: column;
+  }
+
+  .heroFoot {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: 44px;
+  }
+
+  .legend ul {
+    grid-template-columns: 1fr;
+  }
+
+  .cjName {
+    font-size: var(--t6);
+  }
+
+  .cjTop {
+    padding: 12px 14px 10px;
+  }
+
+  .cjFields > div {
+    padding: 8px 14px;
+  }
+
+  .leadName {
+    font-size: 4.5rem;
+  }
+
+  .dim {
+    block-size: 68px;
+  }
+
+  .dimTitle {
+    font-size: var(--t0);
+  }
+
+  .dimPeriod {
+    font-size: var(--t-2);
+  }
+
+  .months li {
+    padding-inline-start: 3px;
+    font-size: var(--t-2);
+  }
+
+  /* En el móvil solo se rotulan los años; los demás meses quedan como marcas. */
+  .months li:not([data-year]) {
+    color: transparent;
+  }
+
+  .months li[data-year] {
+    overflow: visible;
+  }
+
+  .contact {
+    grid-template-columns: 1fr;
+  }
+
+  .contact a {
+    min-block-size: 64px;
+    font-size: var(--t3);
   }
 }

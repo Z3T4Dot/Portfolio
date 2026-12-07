@@ -86,3 +86,14 @@
   gap: var(--space-2);
   padding-block-start: var(--space-1);
 }
+
+/* Tipo "Lab" (00: REAL · lab), con el borde de las etiquetas de estado y sin color de estado. */
+.kindTag {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-s);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}

@@ -45,7 +45,8 @@ describe('AboutPage', () => {
     const principles = screen.getByRole('region', { name: 'Cómo trabajo' })
     expect(within(principles).getAllByRole('heading', { level: 3 }).length).toBeGreaterThanOrEqual(4)
     expect(screen.getByRole('region', { name: 'Formación' })).toHaveTextContent(
-      'Tecnólogo en Análisis y Desarrollo de Software (ADSO), SENA, 2025',
+      // Intl separa el rango con espacios finos; toHaveTextContent los normaliza a espacios.
+      'Tecnólogo en Análisis y Desarrollo de Software (ADSO), SENA, octubre de 2024 – julio de 2025',
     )
     expect(screen.getByRole('link', { name: 'Contactar' })).toHaveAttribute('href', '/es/contact/')
   })

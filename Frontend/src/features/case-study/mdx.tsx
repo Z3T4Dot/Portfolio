@@ -96,6 +96,8 @@ function Diagram({ id }: { id: string }) {
           controls: t('diagram.controls'),
           hint: t('diagram.hint'),
           note: t('diagram.note'),
+          tourPause: t('diagram.tourPause'),
+          tourPlay: t('diagram.tourPlay'),
           edge: (from, to) => t('diagram.edge', { from, to }),
         }}
       />

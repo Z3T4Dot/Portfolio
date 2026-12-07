@@ -14,6 +14,7 @@ const item = {
   period: { dateTime: '2026-04', text: 'Abril–septiembre de 2026' },
   problem: 'El problema en una línea.',
   existence: 'real',
+  projectKind: 'product',
   confidentiality: 'sanitized',
   href: '/es/work/caso/',
   draft: false,
@@ -55,5 +56,35 @@ describe('WorkPage', () => {
     vi.stubEnv('DEV', false)
     renderAtPath('/es/work/', <WorkPage data={{ cases: [{ ...item, draft: true }] }} />)
     expect(screen.getAllByRole('heading', { level: 3 }).at(-1)).toHaveTextContent(/^Caso publicado$/)
+  })
+
+  it('una fila de lab lleva la etiqueta "Lab" y enlaza a su página canónica; un producto no la lleva', () => {
+    renderAtPath(
+      '/es/work/',
+      <WorkPage
+        data={{
+          cases: [
+            item,
+            {
+              ...item,
+              slug: 'wazuh-soc-lab',
+              title: 'Wazuh SOC Lab',
+              projectKind: 'lab',
+              confidentiality: 'public',
+              href: '/es/security/wazuh-soc-lab/',
+            },
+          ],
+        }}
+      />,
+    )
+    const [product, lab] = within(screen.getByRole('region', { name: 'Casos y labs' })).getAllByRole('listitem')
+    if (!product || !lab) throw new Error('faltan filas')
+    expect(within(lab).getByRole('link', { name: 'Wazuh SOC Lab' })).toHaveAttribute(
+      'href',
+      '/es/security/wazuh-soc-lab/',
+    )
+    expect(within(lab).getByText('Lab')).toBeInTheDocument()
+    expect(within(lab).getByText('Público')).toBeInTheDocument()
+    expect(within(product).queryByText('Lab')).not.toBeInTheDocument()
   })
 })

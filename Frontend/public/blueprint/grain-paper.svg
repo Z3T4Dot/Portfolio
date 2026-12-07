@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220">
+  <!-- Grano de la copia diazo (M1): ruido azul de Prusia, muy suave, sobre papel. -->
+  <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .07  0 0 0 0 .24  0 0 0 0 .55  0 0 0 .35 -.15"/></filter>
+  <rect width="220" height="220" filter="url(#g)"/>
+</svg>

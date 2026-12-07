@@ -1,166 +1,105 @@
-// Blueprint 02 §Home (seis bloques en orden: identidad, trabajo seleccionado, cómo pienso, invitación a
-// Cyber Ops, timeline compacto y contacto; CTAs de 02 §CTAs), 01 §Los primeros 30 segundos y 03 §Hero
-// de la Home (tipográfico, Archivo al 125 %, sin animación ambiental: D8). Los bloques que listan
-// contenido salen del loader y no se renderizan si están vacíos.
+// Blueprint 02 §Home (identidad, trabajo seleccionado, cómo pienso, seguridad y Cyber Ops, timeline
+// compacto y contacto; CTAs de 02 §CTAs), 01 §Los primeros 30 segundos y 00 (contrato de
+// autenticidad). Desde el 2026-10-19 (decisión de César) el CTA secundario es el juego y la nota bajo
+// los CTAs, el Security Lab. Dirección visual M1 Cianotipo: la Home es un juego de hojas de plano, una por zona
+// (`data-zone`, la usa la flecha fija). Los rótulos de las hojas llegan por el loader (data.copy). Las
+// hojas que listan contenido no se dibujan si están vacías: en producción, sin casos publicados, tampoco
+// aparecen las del caso destacado.
+import { Suspense, lazy } from 'react'
 import { Link } from 'react-router'
 import { ButtonLink } from '../../components/ui/Button'
-import { DraftTag, PendingNotice } from '../../components/ui/DevMarks'
-import { ClassificationTag, StatusTag } from '../../components/ui/Tag'
-import { Timeline } from '../../components/ui/Timeline'
-import { isPending } from '../../content/pending'
 import { site } from '../../content/site'
 import { href, useLocale } from '../../i18n'
-import type { EssayItem, FeaturedItem, HomeData, StageItem } from './data'
+import type { HomeData } from './data'
 import styles from './HomePage.module.css'
+import { SHEET_IDS } from './ids'
+import { Sheet, sheetPlace, type SheetPlace } from './sheet'
+
+// Chunks diferidos (ADR-0013: presupuesto de código propio de Home), creados una sola vez a nivel de
+// módulo, como la prosa de routes/case.tsx. Las hojas del caso destacado (con el motor de layout del
+// diagrama) solo se piden si hay un caso visible, que en producción hoy no existe (todos son draft).
+// Lo que queda bajo el pliegue (el pie de la hoja de inicio y las hojas siguientes) sale en el HTML
+// prerenderizado, con su CSS, y se hidrata cuando llega su chunk.
+const SpotlightSheets = lazy(() => import('./SpotlightSheets').then((module) => ({ default: module.SpotlightSheets })))
+const HeroFoot = lazy(() => import('./LowerSheets').then((module) => ({ default: module.HeroFoot })))
+const LowerSheets = lazy(() => import('./LowerSheets').then((module) => ({ default: module.LowerSheets })))
 
 export function HomePage({ data }: { data: HomeData }) {
   return (
-    <div className={styles.page}>
-      <Hero />
-      {data.featured.length > 0 ? <Featured items={data.featured} /> : null}
-      {data.essays.length > 0 ? <Thinking items={data.essays} /> : null}
-      <CyberOpsInvite />
-      {data.timeline.length > 0 ? <CompactTimeline items={data.timeline} /> : null}
-      <HomeContact />
+    <div data-bleed>
+      <Hero data={data} place={sheetPlace(data.sheets, data.copy.sheet, SHEET_IDS.start)} />
+      {data.spotlight ? (
+        <Suspense fallback={null}>
+          <SpotlightSheets data={data} spotlight={data.spotlight} />
+        </Suspense>
+      ) : null}
+      <Suspense fallback={null}>
+        <LowerSheets data={data} />
+      </Suspense>
     </div>
   )
 }
 
-/** Bloque 1: quién es y a dónde ir (01: nombre, rol, posicionamiento y dos CTAs). */
-function Hero() {
+/** Hoja 1: quién es y a dónde ir (01); al pie, las convenciones, el índice de hojas y el cajetín. */
+function Hero({ data, place }: { data: HomeData; place: SheetPlace }) {
   const { locale, t } = useLocale()
-  return (
-    <section className={styles.hero}>
-      <h1 className={styles.name}>
-        <span className={styles.line}>{site.givenName}</span> <span className={styles.line}>{site.familyName}</span>
-      </h1>
-      <div className={styles.intro}>
-        <p className={styles.role}>{site.role[locale]}</p>
-        <p className={styles.positioning}>{site.positioning[locale]}</p>
-      </div>
-      <div className={styles.actions}>
-        <ButtonLink to={href('work', locale)}>{t('home.ctaWork')}</ButtonLink>
-        <ButtonLink to={href('securityLab', locale)} variant="secondary">
-          {t('home.ctaLab')}
-        </ButtonLink>
-      </div>
-    </section>
+  const { copy } = data
+  const name = (
+    <>
+      <span className={styles.w}>{site.givenName}</span> <span className={styles.w}>{site.familyName}</span>
+    </>
   )
-}
-
-/** Bloque 2: casos y lab, en lista (03: sin rejilla de tarjetas). Toda la fila es el enlace. */
-function Featured({ items }: { items: readonly FeaturedItem[] }) {
-  const { t } = useLocale()
   return (
-    <section className={styles.section} aria-labelledby="home-featured">
-      <h2 id="home-featured">{t('home.featured')}</h2>
-      <ul className={styles.rows}>
-        {items.map((item) => (
-          <li key={item.slug} className={styles.row}>
-            <h3 className={styles.rowTitle}>
-              <Link className={styles.rowLink} to={item.href} prefetch="intent" viewTransition>
-                {item.title}
-              </Link>
-              {item.draft ? <DraftTag /> : null}
-            </h3>
-            <p className={styles.text}>{item.problem}</p>
-            <p className={styles.muted}>{item.highlight}</p>
-            <div className={styles.tags}>
-              <StatusTag state={item.existence}>{t(`existence.${item.existence}`)}</StatusTag>
-              <ClassificationTag>{t(`confidentiality.${item.confidentiality}`)}</ClassificationTag>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/** Bloque 3: títulos de ensayos con su tesis en una línea. */
-function Thinking({ items }: { items: readonly EssayItem[] }) {
-  const { locale, t } = useLocale()
-  return (
-    <section className={styles.section} aria-labelledby="home-thinking">
-      <h2 id="home-thinking">{t('home.thinking')}</h2>
-      <ul className={styles.rows}>
-        {items.map((item) => (
-          <li key={item.slug} className={styles.row}>
-            <h3 className={styles.rowTitle}>
-              {item.title}
-              {item.draft ? <DraftTag /> : null}
-            </h3>
-            <p className={styles.muted}>{item.thesis}</p>
-          </li>
-        ))}
-      </ul>
-      <p>
-        <ButtonLink to={href('judgment', locale)} variant="secondary">
-          {t('home.thinkingMore')}
-        </ButtonLink>
-      </p>
-    </section>
-  )
-}
-
-/** Bloque 4: invitación secundaria, estática (09 §10.1; no va en el hero, D8). */
-function CyberOpsInvite() {
-  const { locale, t } = useLocale()
-  return (
-    <section className={styles.section} aria-labelledby="home-cyber-ops">
-      <h2 id="home-cyber-ops">{t('nav.cyberOps')}</h2>
-      <p className={styles.text}>{t('home.cyberOpsBody')}</p>
-      <p>
-        <ButtonLink to={href('cyberOpsHub', locale)} variant="secondary">
-          {t('home.cyberOpsCta')}
-        </ButtonLink>
-      </p>
-    </section>
-  )
-}
-
-/** Bloque 5: etapas visibles del Engineering Timeline, con enlace al completo en About. */
-function CompactTimeline({ items }: { items: readonly StageItem[] }) {
-  const { locale, t } = useLocale()
-  return (
-    <section className={styles.section} aria-labelledby="home-timeline">
-      <h2 id="home-timeline">{t('timeline.title')}</h2>
-      <Timeline
-        items={items.map((stage) => ({
-          id: stage.slug,
-          dateTime: stage.dateTime,
-          period: stage.period,
-          title: stage.title,
-          mark: stage.draft ? <DraftTag /> : null,
-        }))}
-      />
-      <p>
-        <ButtonLink to={`${href('about', locale)}#timeline`} variant="secondary">
-          {t('timeline.more')}
-        </ButtonLink>
-      </p>
-    </section>
-  )
-}
-
-/** Bloque 6: contacto. El correo aparece cuando exista (C4); mientras tanto, solo el aviso de desarrollo. */
-function HomeContact() {
-  const { locale, t } = useLocale()
-  const { email } = site.contact
-  return (
-    <section className={styles.section} aria-labelledby="home-contact">
-      <h2 id="home-contact">{t('nav.contact')}</h2>
-      {isPending(email) ? (
-        <PendingNotice>{email.pending}</PendingNotice>
-      ) : (
-        <p>
-          <a href={`mailto:${email}`}>{email}</a>
+    <Sheet id={SHEET_IDS.start} tone={place.tone} labelledBy="home-name" className={styles.hero}>
+      <div className={styles.heroIn}>
+        <p className={styles.heroMeta}>
+          {place.label} · {t('nav.home')}
         </p>
-      )}
-      <p>
-        <ButtonLink to={href('contact', locale)} variant="secondary">
-          {t('home.contactCta')}
-        </ButtonLink>
-      </p>
-    </section>
+        <div className={styles.nameWrap}>
+          <p className={styles.nameTrace} aria-hidden="true">
+            {name}
+          </p>
+          <h1 className={styles.name} id="home-name">
+            {name}
+          </h1>
+          <div className={styles.cons} aria-hidden="true">
+            <span className={`${styles.cl} ${styles.clCap}`}>
+              <em>{copy.construction.cap}</em>
+            </span>
+            <span className={`${styles.cl} ${styles.clX}`}>
+              <em>{copy.construction.xHeight}</em>
+            </span>
+            <span className={`${styles.cl} ${styles.clBase}`}>
+              <em>{copy.construction.baseline}</em>
+            </span>
+          </div>
+        </div>
+        <div className={styles.callout}>
+          <svg className={styles.leader} aria-hidden="true" focusable="false">
+            <line className={styles.ld} pathLength="1" x1="100%" y1="0" x2="86%" y2="100%" />
+            <line className={`${styles.ld} ${styles.ld2}`} pathLength="1" x1="86%" y1="100%" x2="0" y2="100%" />
+            <circle className={styles.dot} cx="100%" cy="0" r="6" />
+          </svg>
+          <p className={styles.role}>{site.role[locale]}</p>
+          <p className={styles.pos}>{site.positioning[locale]}</p>
+        </div>
+        <div className={styles.ctas}>
+          <ButtonLink to={href('work', locale)}>{t('home.ctaWork')}</ButtonLink>
+          <ButtonLink to={href('cyberOpsHub', locale)} variant="secondary">
+            {t('home.cyberOpsCta')}
+          </ButtonLink>
+          <p className={styles.ctaNote}>
+            {copy.alsoLab.lead}:{' '}
+            <Link to={href('securityLab', locale)} prefetch="intent" viewTransition>
+              {t('nav.securityLab')}
+            </Link>
+            , {copy.alsoLab.text}
+          </p>
+        </div>
+        <Suspense fallback={null}>
+          <HeroFoot data={data} place={place} />
+        </Suspense>
+      </div>
+    </Sheet>
   )
 }
