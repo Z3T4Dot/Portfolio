@@ -126,7 +126,7 @@ formulario de contacto. Cada uno tiene en 14 el problema que justificaría const
 | D8 | Animación ambiental en el hero | **Aprobado:** no; el hero es tipográfico | 03 |
 | D9 | Cómo se dice el uso de asistentes de IA | **Decidido:** de forma directa, como *AI-assisted, human-directed engineering*: la IA propone y redacta; César decide, valida y responde por el resultado | 01, 07 |
 | D10 | Estructura del trabajo | **Decidido (2026-10-06):** 2 casos profundos (Quantum, KeepMe), labs propios (Wazuh SOC Lab, Cyber Ops), Selected Work breve y confidencial (Experiencias, registro masivo), solo timeline (ConnectMe, micrositio) | 02, 06, 07 |
-| D11 | Cyber Ops en el header | **Aprobado:** no en V1; Home, Security Lab y footer | 02, 09 |
+| D11 | Cyber Ops en el header | ~~**Aprobado:** no en V1; Home, Security Lab y footer~~ **Reemplazada (2026-10-19, César):** Cyber Ops es el escenario principal; «Seguridad» del header lleva al juego y el Security Lab pasa a secundario | 02, 09 |
 | D12 | Preguntas del juego (integridad 5, API ficticia en inglés, nombres ficticios en M02, frases de cierre) | Las recomendaciones de 09 §19 | 09 |
 
 Decisiones operativas menores (tolerancia de axe, imágenes sociales, crawlers de IA, breadcrumbs,

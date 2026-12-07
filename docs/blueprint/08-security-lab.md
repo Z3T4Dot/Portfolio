@@ -1,6 +1,7 @@
 # 08 · Security Lab
 
-**Estado:** borrador para revisión.
+**Estado:** borrador para revisión. Implementado en el sitio el 2026-10-21 con las decisiones de César
+de esa fecha (topología, casos de uso y capturas; ver §12).
 **Fecha de la investigación:** 2026-10-05.
 **Fuente:** repositorio del Wazuh SOC Lab de César (solo lectura). Rutas exactas, comandos usados en
 la investigación y notas de datos sensibles por captura: `.private/evidence/wazuh-soc-lab.md`.
@@ -142,9 +143,9 @@ puede afirmar.
   Windows Events" en el endpoint, pero el documento de respuesta dice que Sysmon no está integrado;
   algunos diagramas encadenan dashboard después del indexer y otros los ponen en paralelo.
 
-**Topología real (PENDIENTE: confirmar con César)**
+**Topología real (confirmada por César el 2026-10-21: todo corrió en su estación de trabajo)**
 
-Tres indicios apuntan a que todo corre en una sola máquina, la estación de trabajo Windows 11 de
+Tres indicios apuntaban a que todo corre en una sola máquina, la estación de trabajo Windows 11 de
 César: el agente se registró con dirección IPv6 de loopback (visible en la captura de agentes); la
 config del dashboard fija `enrollment.dns` a `localhost`; Docker Desktop y el agente de Wazuh están
 instalados en el mismo equipo. Si se confirma, el diagrama del sitio debe mostrar **un host físico**,
@@ -423,6 +424,11 @@ GitHub del lab.** Los valores exactos de los datos sensibles están en `.private
 - Se exportan a AVIF/WebP con metadatos eliminados.
 - El texto alternativo describe lo que muestra la figura sin repetir datos redactados.
 
+**Decisión (César, 2026-10-21):** se publican las tres capturas usables, redactadas según esta
+sección; la del detalle del endpoint no se usa. Las copias están en `Frontend/public/lab/` (WebP de 800
+y 1600 px, sin metadatos) y su inventario, con pies, fuentes y redacciones, en
+`Frontend/src/content/lab/figures.ts`. La de eventos se publica renombrada (`threat-hunting-events`).
+
 **Capturas que faltan (las pide el sitio):**
 
 1. Alerta FIM en la vista de File Integrity Monitoring o en Discover, con el documento expandido
@@ -583,6 +589,12 @@ interface LabEvidence {
 1. **Lo que viene** (PLANEADO, bloque separado, solo lo que César confirme): por ejemplo, una regla
    propia para ráfagas de cambios de checksum, una prueba de autenticación fallida, Sysmon, Active
    Response. Si César no se compromete con nada, el bloque no se muestra.
+   **Compromiso de César (2026-10-21):** la página presenta los casos de uso de detección. UC-01
+   (integridad de archivos en tiempo real) es el único ejecutado; "Lo que viene" lleva UC-02 (logons
+   fallidos en Windows), UC-03 (investigar una alerta real no generada por él) y la recaptura de la
+   alerta FIM de UC-01. La guía para ejecutarlos está en
+   [`docs/security-lab/casos-de-uso.md`](../security-lab/casos-de-uso.md); cada uno pasa a ejecutado
+   cuando exista su evidencia.
 2. **Siguiente paso:** "Jugar Cyber Ops: misión 02", con la nota de datos simulados (§8).
 3. **Contacto.**
 
@@ -696,8 +708,8 @@ módulos corrieron por defecto y no consta remediación).
 
 ## 12. Preguntas abiertas (PENDIENTE: confirmar con César)
 
-1. ¿Todo corrió en la misma estación de trabajo (agente y Docker Desktop)? ¿Se planea pasar el
-   agente a una VM?
+1. ~~¿Todo corrió en la misma estación de trabajo (agente y Docker Desktop)?~~ Resuelta el
+   2026-10-21: sí. Sigue abierto si el agente pasa a una VM.
 2. ¿Qué cambió en el archivo de entorno de `wazuh-docker` y se rotaron las credenciales por defecto?
    (No se abrió el archivo.)
 3. ¿Cómo se borró el archivo de prueba y por qué no aparece el evento de creación?
@@ -705,5 +717,6 @@ módulos corrieron por defecto y no consta remediación).
 5. ¿Acepta contar la lección 4 (lab en la estación de trabajo diaria) en público?
 6. ~~¿Clasificación del lab: REAL con `kind: 'lab'` o EXPERIMENTO?~~ Resuelta en 00: `REAL · lab`
    (`projectKind: 'lab'` en 05).
-7. ¿Se compromete con algún punto de "Lo que viene", o el bloque no se muestra?
+7. ~~¿Se compromete con algún punto de "Lo que viene", o el bloque no se muestra?~~ Resuelta el
+   2026-10-21: UC-02, UC-03 y la recaptura FIM (§7.7).
 8. ¿Valida el detalle de Filebeat en el diagrama del recorrido de un evento?

@@ -24,12 +24,20 @@ texto de ancho normal. Todo lo demás es silencioso.
 - Rejillas de tarjetas idénticas con la misma sombra gris; gradientes decorativos.
 - Una palabra resaltada en otro color dentro de un título.
 - Flechas "→" pegadas al texto de cada enlace; metadatos unidos con " · ".
-- Animaciones de entrada en cada sección al hacer scroll.
+- Animaciones de entrada en cada sección al hacer scroll. **2026-10-21:** el código sí las tiene,
+  solo con CSS y nunca con movimiento reducido (ver "Reglas de animación").
 - Muros de logos de tecnologías y barras de nivel de habilidad.
 
 ## Color
 
 Fuente de verdad: `styles/tokens.css`. Los componentes nunca usan hex; solo tokens.
+
+**2026-10-21:** la tabla de abajo es la paleta de la primera dirección (negro, blanco y grises, como
+dice el encabezado de este documento). Con la dirección visual M1 Cianotipo (2026-10-16),
+`tokens.css` cambió los valores a una paleta de plano azul (claro: "copia diazo", líneas azules
+sobre papel; oscuro: fondo azul noche con líneas celestes) y sumó tintas fijas para las hojas de la Home (`--bp-*`) y
+para la sala de Cyber Ops (`--cx-*`). Los nombres y el uso de cada token siguen igual. Los valores
+vigentes son los de `tokens.css`; `tokens.test.ts` mide su contraste en los dos temas.
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
@@ -137,7 +145,7 @@ Hero de la Home:
 │ arquitectura.                 cómo se protegen y cómo      │
 │ (cols 1–4)                    fallan. (cols 5–11)          │
 │                                                            │
-│ [ Ver casos ]   Explorar el Security Lab                   │
+│ [ Ver casos ]   Jugar Cyber Ops                            │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -158,6 +166,10 @@ Jerarquía, no un radio único:
 
 Sin sombras decorativas. La elevación se expresa con `--surface` frente a `--paper` y un borde
 `--line`.
+
+**2026-10-21:** con la dirección M1 Cianotipo (2026-10-16), `--radius-s`, `--radius-m` y
+`--radius-l` valen 0 en `tokens.css` (esquinas vivas de dibujo técnico); `--radius-pill` sigue en
+999px.
 
 ## Componentes visuales
 
@@ -200,10 +212,20 @@ Los diagramas son centrales: muestran arquitectura, y la arquitectura es el argu
 - **Interacción:** cada nodo es un botón. Al pasar el puntero o enfocarlo se resaltan el nodo y sus
   aristas, y un panel lateral muestra qué hace y sus controles de seguridad. Es información real del
   sistema, no decoración.
+- **Recorrido (en el código al 2026-10-21; sin fecha ni motivo registrados):** si nadie lo toca, el
+  diagrama resalta un nodo tras otro en el orden del flujo, cada 1,8 s, mientras al menos el 40 % del
+  lienzo está a la vista y la pestaña está visible; en las aristas del nodo resaltado el trazo avanza
+  en bucle. Un botón lo pausa y lo reanuda (WCAG 2.2.2). Si el usuario toma un nodo, el recorrido
+  espera y sigue 2,5 s después de que el puntero y el foco salen del lienzo. No mueve el foco ni
+  anuncia nada. Con movimiento reducido empieza en pausa y las aristas no se animan.
 - **Móvil:** cada diagrama define una variante vertical simplificada. Si un diagrama no cabe, no se
   reduce hasta quedar ilegible.
 - **Accesibilidad:** `role="img"` con título y descripción, y además una alternativa textual
   generada desde los mismos datos (lista de componentes y conexiones), desplegable.
+  **2026-10-21:** el SVG del código no lleva `role="img"`, porque sus hijos quedarían como
+  presentacionales y los botones de los nodos saldrían del árbol de accesibilidad. Es un grupo
+  (`role="group"`) con nombre y descripción, el dibujo va con `aria-hidden` y la alternativa textual
+  sigue igual (comentario de cabecera de `components/diagram/Diagram.tsx`).
 
 ## Imágenes y evidencia
 
@@ -226,18 +248,50 @@ Los diagramas son centrales: muestran arquitectura, y la arquitectura es el argu
 | Nodo de diagrama | resalta nodo y aristas; abre el panel | 150ms |
 | Desplegar/plegar | altura con `interpolate-size` donde haya soporte | 200ms |
 | Copiar código | el texto cambia a "Copiado" | 2s |
-| Cambio de ruta | crossfade con View Transitions donde haya soporte | 150ms |
+| Cambio de ruta | ~~crossfade con View Transitions donde haya soporte~~ crossfade con desenfoque y el h1 como elemento compartido, que viaja hasta el h1 de la página nueva; al entrar a una ruta más honda la hoja se acerca desde donde se hizo clic y al volver se aleja (View Transitions, donde haya soporte; el header y la flecha fija no se mueven) | ~~150ms~~ 420ms (`--duration-route`) |
+| Cabecera de página al cargar | el h1 se dibuja de izquierda a derecha y el resto de la cabecera sube 10px; una sola vez y sin barrido si se llega por un cambio de ruta | 500ms + 400ms (termina a los 650ms) |
+| Bloques al entrar con el scroll | en las páginas interiores, cada bloque tras la cabecera sube 20px y se destapa de izquierda a derecha; en la Home, cada hoja dibuja su retícula y su cabecera entra en cascada. Solo CSS (`animation-timeline: view()`), sin tocar la opacidad del texto | ligado al scroll |
+| Recorrido de un diagrama | resalta un nodo tras otro mientras está a la vista (ver "Diagramas") | un paso cada 1,8s |
 | Cambio de idioma o tema | inmediato | — |
+
+**2026-10-21 (corrección, 15 §Reglas 4):** la tabla describe el código. El cambio de ruta pasó de
+150ms a 420ms con desenfoque, título compartido y acercamiento por dirección de César del
+2026-10-19 (`features/site/route-transition.ts`, `styles/base.css`). La entrada de la cabecera y
+las hojas de la Home llegaron con la dirección M1 Cianotipo (2026-10-16). Las entradas con el
+scroll de las páginas interiores y el recorrido de los diagramas no tienen fecha ni motivo
+registrados: están en el código al 2026-10-20.
 
 ## Reglas de animación
 
-1. El movimiento responde a una acción del usuario o muestra un cambio de estado real. Nada más.
-2. Sin animaciones de entrada al hacer scroll, sin parallax y sin bucles infinitos fuera del juego.
-3. Duraciones de 120–240ms con `--ease: cubic-bezier(.2,.7,.2,1)`.
+1. ~~El movimiento responde a una acción del usuario o muestra un cambio de estado real. Nada
+   más.~~ **Cambiada (2026-10-21):** casi todo el movimiento responde a una acción o a un cambio de
+   estado real. Las excepciones que tiene el código son la entrada de bloques con el scroll, la
+   entrada de la cabecera de página al cargar y el recorrido de los diagramas (ver
+   "Microinteracciones").
+2. ~~Sin animaciones de entrada al hacer scroll, sin parallax y sin bucles infinitos fuera del
+   juego.~~ **Cambiada (2026-10-21):** hay entradas con el scroll, solo en CSS
+   (`animation-timeline: view()`); sin soporte, todo queda en su estado final. No hay parallax: además
+   de las entradas, lo único ligado al scroll es el trazo del nombre en la hoja de inicio de la Home,
+   que se separa un poco del nombre al bajar. Fuera
+   del juego, los únicos bucles son el recorrido de los diagramas y el trazo de sus aristas activas,
+   que se pausan con un botón (WCAG 2.2.2).
+3. Duraciones de 120–240ms con `--ease: cubic-bezier(.2,.7,.2,1)` en las microinteracciones.
+   **2026-10-21:** el cambio de ruta dura 420ms y la entrada de la cabecera termina a los 650ms.
 4. Con `prefers-reduced-motion` se eliminan transiciones de posición y escala; se mantiene, como
-   mucho, la opacidad.
+   mucho, la opacidad. **2026-10-21:** el código anula todo movimiento, incluida la transición entre
+   rutas (`styles/base.css`); los diagramas empiezan en pausa y en Cyber Ops no hay vuelos de cámara.
 5. Sin librería de animación en V1 (**D2**): CSS y View Transitions cubren todo lo anterior. Se
    reconsidera solo si aparece una interacción concreta que lo requiera (ADR de animación, 10).
+   **2026-10-21:** es ADR-0006, aceptado (D2 aprobado el 2026-10-06).
+
+**Nota (2026-10-21, 15 §Reglas 4).** Las reglas 1 a 3 se corrigieron para describir el código.
+ADR-0006 lo registra así: "El blueprint 03 prohibía las animaciones de entrada al hacer scroll y el
+movimiento que no responde a una acción. Al 2026-10-20 el código tiene las dos cosas: las páginas
+animan sus bloques al entrar en pantalla, los títulos de página se dibujan una vez al cargar y los
+diagramas recorren sus nodos solos. Todo es CSS o se pausa, y nada de eso corre con movimiento
+reducido." Solo el cambio de ruta tiene una decisión registrada con autor y fecha (César,
+2026-10-19), y la dirección M1 Cianotipo tiene fecha (2026-10-16). Del resto se sabe qué cambió y
+cuándo aparece en el código, no por qué.
 
 ## Responsive
 
@@ -246,6 +300,9 @@ Los diagramas son centrales: muestran arquitectura, y la arquitectura es el argu
 - Header: menú desplegable por debajo de 768px.
 - Índice de sección: desplegable "En esta página" por debajo de 1024px.
 - Tablas: en móvil se apilan como listas de definición; sin scroll horizontal de página.
+  **2026-10-21:** la tabla de decisiones de `/architecture` (F8, 2026-10-20) no se apila: se
+  desplaza dentro de su contenedor, con una sombra en el borde que lo indica, como pedía el encargo
+  de F8. La página sigue sin scroll horizontal.
 - Diagramas: variante vertical (ver "Diagramas").
 - Juego: diseño táctil propio (09).
 - Se verifica a 360, 768, 1024 y 1440px en Playwright (11).

@@ -28,9 +28,11 @@ V1 en construcción.
 
 | Hecho | Pendiente |
 |---|---|
-| Shell bilingüe prerenderizado, Home, Sobre mí, Contacto | Cyber Ops (juego de tres misiones) |
-| Motor de casos de estudio (primer caso en borrador) | Security Lab, Criterio (ensayos), Arquitectura del sitio |
-| CSP por ruta, sitemap, 404 real | Nueva dirección visual y despliegue en Cloudflare Pages |
+| Shell bilingüe prerenderizado, Home en hojas de plano, Sobre mí, Contacto | Despliegue en Cloudflare Pages y CI en GitHub Actions |
+| Cyber Ops: sala en 3D, PC y servidor propios, consola y tres misiones jugables | Misiones 04 a 09 del juego |
+| Security Lab: el Wazuh SOC Lab por capítulos y casos de uso | Casos de uso UC-02 y UC-03 del lab ([guía](docs/security-lab/casos-de-uso.md)) |
+| Criterio (ensayos) y Arquitectura del sitio con 13 ADRs | Ensayos y casos que dependen del permiso de Brandex (Quantum, KeepMe) |
+| CSP por ruta, sitemap, 404 real | |
 
 ## Stack
 
@@ -44,6 +46,7 @@ Frontend/              el sitio
 docs/blueprint/        especificación de la V1: producto, arquitectura, diseño, calidad, roadmap
 docs/adr/              decisiones de arquitectura
 docs/spikes/           informes de spikes, con mediciones
+docs/security-lab/     guía para ejecutar los casos de uso pendientes del lab
 spikes/d4-prerender/   proyecto de evidencia del spike de prerender
 ```
 

@@ -52,16 +52,20 @@ URLs estables y compartibles, sin coste de traducir rutas.
 
 - **Header (todas las páginas):** nombre (→ Home) · Trabajo · Seguridad · Criterio · Sobre mí ·
   Contacto · selector de idioma · tema. En la 404 no hay selector de tema (ver "404").
-- **Cyber Ops** se entra desde la Home, desde el Security Lab y desde el footer.
-- **D11 (pendiente de César):** ¿Cyber Ops va en el header? 09 recomienda dejarlo solo en Home,
-  Security Lab y footer, para que la audiencia de seguridad no lo lea como un gimmick. A favor de
-  ponerlo en el header: es la pieza interactiva que distingue al sitio. Recomendación: fuera del
-  header en V1; se reconsidera tras la revisión con las audiencias.
+- **Cyber Ops es el escenario principal de seguridad (decisión de César, 2026-10-19; reemplaza a
+  D11).** "Seguridad" lleva al hub del juego y marca `aria-current` en `/cyber-ops/` y también en
+  `/security/`, porque el lab es parte de la misma área. La etiqueta no cambia: nombra el área, no el
+  producto. Cyber Ops se entra desde el header, el CTA secundario de la Home y su hoja de seguridad
+  (primero); el Security Lab, desde la nota bajo los CTAs, esa hoja (segundo) y el footer, como el
+  laboratorio real detrás del juego. D8 sigue vigente: el hero no tiene animación ambiental.
+- **D11 (reemplazada el 2026-10-19):** ¿Cyber Ops va en el header? La recomendación era dejarlo
+  fuera en V1 para que la audiencia de seguridad no lo leyera como un gimmick. César decidió lo
+  contrario: el juego es lo que mejor muestra sus conocimientos de seguridad.
 - **Móvil (< 768px):** nombre + botón "Menú" que despliega los mismos enlaces; idioma y tema dentro
   del menú.
 - **Selector de idioma:** cambia a la misma ruta en el otro idioma y recuerda la preferencia.
-- **Footer:** Contacto, Cyber Ops, Cómo está hecho este sitio, GitHub, LinkedIn, CV (ES/EN), idioma, fecha de
-  la última actualización (fecha real del build).
+- **Footer:** Contacto, Security Lab (Wazuh), Cómo está hecho este sitio, GitHub, LinkedIn, CV (ES/EN), idioma,
+  fecha de la última actualización (fecha real del build). Hasta el 2026-10-19 llevaba Cyber Ops.
 - **Navegación dentro de la página:** índice de secciones fijo en casos y en el lab (desktop); en
   pantallas < 1024px se convierte en un desplegable "En esta página".
 - **Cierre de cada página profunda:** el siguiente paso lógico (otro caso, el capítulo siguiente, un
@@ -93,7 +97,7 @@ URLs estables y compartibles, sin coste de traducir rutas.
 
 | Lugar | Principal | Secundario |
 |---|---|---|
-| Home | Ver casos | Explorar el Security Lab · Jugar Cyber Ops |
+| Home | Ver casos | Jugar Cyber Ops; debajo, una nota enlaza el Security Lab (2026-10-19) |
 | Fin de un caso | Siguiente caso | Ensayo relacionado · Contactar |
 | Fin del Security Lab | Jugar Cyber Ops (misión 02) | Contactar |
 | Fin de Cyber Ops | Explorar el Security Lab real | Ver casos |
@@ -113,8 +117,8 @@ arquitectura de este sitio → Contacto.
 Home (30 s) → About (timeline y pilares) → índice de casos (rol y stack de cada uno) → CV → Contacto.
 
 **Security engineer / SOC**
-Home → Security hub → Wazuh SOC Lab (detección, prueba controlada, investigación, respuesta) → Cyber Ops
-misión 02 → ensayos de seguridad → Contacto.
+Home → Cyber Ops (su servidor e incidentes, simulados) → Wazuh SOC Lab, el laboratorio real (detección,
+prueba controlada, investigación, respuesta) → ensayos de seguridad → Contacto.
 
 **Software engineer**
 Home → Architecture (este sitio) → ADRs → repositorio en GitHub.
@@ -126,7 +130,9 @@ Home → Architecture (este sitio) → ADRs → repositorio en GitHub.
 1. **Identidad:** nombre, rol, una frase de posicionamiento, CTAs.
 2. **Trabajo seleccionado:** 3 entradas (Quantum, KeepMe y Wazuh SOC Lab, según 07). Cada una: nombre, el problema en una línea, una decisión o hallazgo, etiquetas de estado.
 3. **Cómo pienso:** 2–3 títulos de ensayos de Engineering Judgment, cada uno con su tesis en una línea.
-4. **Invitación a Cyber Ops:** qué es, cuánto dura y qué se aprende; vista estática, sin animación.
+4. **Seguridad (desde el 2026-10-19):** Cyber Ops primero, como la prueba principal (qué se hace en él
+   y que es simulado), con el botón principal; el Security Lab después, como el laboratorio real
+   detrás, con el secundario. Vista estática, sin animación.
 5. **Timeline compacto** (desde la primera etapa con evidencia hasta NEXT) con enlace a About.
 6. **Contacto.**
 
