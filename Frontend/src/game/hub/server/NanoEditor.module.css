@@ -1,0 +1,132 @@
+/*
+ * Contrato de la ronda 5 §4.3 y Blueprint 09 §1.4/§12: el editor nano de srv-01. Tinta --cx-* del hub
+ * (hub.module.css), sin hex, sin estilos en atributo. Monoespaciada, cabecera y barra de atajos
+ * invertidas como el nano real.
+ */
+.nano {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--cx-bg);
+  color: var(--cx-ink);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: var(--leading-text);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-1) var(--space-3);
+  background: var(--cx-ink);
+  color: var(--cx-bg);
+}
+
+.title {
+  font-weight: 700;
+}
+
+.file {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flag {
+  font-style: italic;
+}
+
+.area {
+  flex: 1;
+  min-block-size: 0;
+  resize: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--cx-ink);
+  font: inherit;
+  caret-color: var(--cx-accent);
+  white-space: pre;
+  overflow: auto;
+}
+
+.area:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: -2px;
+}
+
+.sim {
+  flex: none;
+  padding: 0 var(--space-3);
+  color: var(--cx-dim);
+  font-size: var(--step--1);
+}
+
+.status {
+  flex: none;
+  min-block-size: 1.4em;
+  padding: 0 var(--space-3);
+  color: var(--cx-ok);
+  text-align: center;
+}
+
+.prompt {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  background: var(--cx-ink);
+  color: var(--cx-bg);
+}
+
+.promptLabel {
+  font-weight: 700;
+}
+
+.promptInput {
+  flex: 1;
+  min-inline-size: 8ch;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: var(--cx-surface);
+  color: var(--cx-ink);
+  font: inherit;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-block-start: var(--cx-px) solid var(--cx-line-soft);
+}
+
+.key {
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--cx-line);
+  background: var(--cx-surface);
+  color: var(--cx-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.key:hover {
+  background: var(--cx-raised);
+}
+
+.lines {
+  margin-inline-start: auto;
+  color: var(--cx-dim);
+  font-size: var(--step--1);
+}

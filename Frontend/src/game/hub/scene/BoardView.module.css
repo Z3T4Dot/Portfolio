@@ -1,0 +1,204 @@
+/*
+ * Dirección del hub de Cyber Ops (2026-10-19), 09 §12 (objetivos ≥ 44 px, foco visible, 1.4.1, 1.4.10): la
+ * vista del tablero sobre el marco de la sala. Estados en color y siempre con su texto: terminada en verde,
+ * empezada en amarillo, sin terminar en rojo, próximamente en rojo apagado. Tintas --cx-* y los alias de
+ * hub.module.css; nunca un hex. Sin movimiento salvo un fundido de entrada sin "reducir movimiento".
+ */
+.overlay {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
+  overflow: auto;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background:
+    linear-gradient(to right, var(--cx-line-soft) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(to bottom, var(--cx-line-soft) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--cx-wall);
+  color: var(--cx-ink);
+}
+
+.overlay:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: open var(--duration-quick) var(--ease);
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  color: var(--cx-dim);
+  font: 700 var(--step--1) / 1.3 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.button {
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--cx-line);
+  border-radius: 0;
+  background: var(--cx-surface);
+  box-shadow: 0 var(--space-1) 0 var(--cx-night);
+  color: var(--cx-ink);
+  font: 600 var(--step--1) / 1 var(--font-mono);
+  cursor: pointer;
+}
+
+.button:active {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 var(--cx-night);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--cx-raised);
+  }
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+@container (max-width: 520px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Las nueve misiones, como notas en fila. */
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission {
+  --status: var(--cx-threat);
+  display: grid;
+  grid-template-columns: 0.75rem 2ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-inline-start: 4px solid var(--status);
+  background: var(--cx-night);
+  font: 500 var(--step--1) / 1.35 var(--font-mono);
+}
+
+.mission[data-status='done'] {
+  --status: var(--cx-ok);
+}
+
+.mission[data-status='started'] {
+  --status: var(--cx-lamp-soft);
+}
+
+.mission[data-status='soon'] {
+  --status: color-mix(in srgb, var(--cx-threat) 60%, var(--cx-night));
+}
+
+.chip {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  background: var(--status);
+}
+
+.number {
+  color: var(--cx-dim);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  color: var(--status);
+  font-weight: 700;
+}
+
+.mission[data-status='soon'] .label {
+  color: var(--cx-dim);
+}
+
+.side {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.missing {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-threat);
+  background: var(--cx-night);
+  font: 500 var(--step--1) / 1.45 var(--font-mono);
+}
+
+.missing p {
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--cx-threat);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.checklist {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding-inline-start: 1.2em;
+}
+
+.ready {
+  color: var(--cx-ok);
+}
+
+/* La nota amarilla del wifi, pegada torcida al tablero. */
+.note {
+  justify-self: start;
+  padding: var(--space-2) var(--space-3);
+  background: var(--cx-lamp-soft);
+  box-shadow: 4px 4px 0 var(--cx-night);
+  color: var(--cx-night);
+  font: 600 var(--step--1) / 1.45 var(--font-mono);
+  rotate: -2deg;
+}
+
+.note p {
+  margin: 0;
+}
+
+.noteTitle {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

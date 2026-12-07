@@ -1,0 +1,185 @@
+/*
+ * Dirección del hub de Cyber Ops (2026-10-19): las pantallas del cuarto (monitores del PC y portátil del
+ * rack). Texto de verdad, en mono, medido en u (--u, de HubScene) para que escale con el cuarto y se lea al
+ * acercarse. Tintas --cx-*; el cursor parpadea solo sin "reducir movimiento" (1 vez por segundo).
+ */
+.screen {
+  position: absolute;
+  inset: calc(1.4 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.7 * var(--u));
+  padding: calc(1.2 * var(--u));
+  overflow: hidden;
+  background: var(--cx-night);
+  box-shadow: inset 0 0 calc(3 * var(--u)) color-mix(in srgb, var(--cx-cobalt) 35%, transparent);
+  color: var(--cx-mist);
+  font: 500 calc(2.1 * var(--u)) / 1.25 var(--font-mono);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.screen[data-screen='laptop'] {
+  inset: calc(1 * var(--u));
+  gap: calc(0.5 * var(--u));
+  padding: calc(0.9 * var(--u));
+  font-size: calc(1.7 * var(--u));
+}
+
+/* La consola local de srv-01: texto de terminal sobre negro, sin el brillo azul de un escritorio. Letra
+   chica y sin espacio entre líneas, como una tty de 80 columnas; las líneas largas se cortan donde sea. */
+.screen[data-mode='tty'] {
+  inset: calc(0.8 * var(--u));
+  gap: 0;
+  padding: calc(0.6 * var(--u));
+  background: var(--cx-case);
+  box-shadow: none;
+  font-size: calc(1.3 * var(--u));
+  line-height: 1.2;
+}
+
+/* Sin sistema: el firmware es gris sobre negro, sin brillo azul. */
+.screen[data-mode='firmware'] {
+  background: var(--cx-case);
+  box-shadow: none;
+  color: var(--cx-steel);
+}
+
+.screen p,
+.screen ul,
+.screen ol {
+  margin: 0;
+  padding: 0;
+}
+
+.title {
+  color: var(--cx-sky);
+  font-weight: 700;
+  font-size: calc(3 * var(--u));
+}
+
+.big {
+  margin: auto;
+  color: var(--cx-sky);
+  font-weight: 700;
+  font-size: calc(5 * var(--u));
+}
+
+.center {
+  margin: auto;
+  color: var(--cx-steel);
+}
+
+.dim {
+  color: var(--cx-sky);
+  opacity: 0.75;
+}
+
+.window {
+  margin-inline: calc(-1.2 * var(--u));
+  margin-block-start: calc(-1.2 * var(--u));
+  padding: calc(0.3 * var(--u)) calc(1.2 * var(--u));
+  background: var(--cx-deep);
+  color: var(--cx-sky);
+}
+
+.prompt {
+  color: var(--cx-ok);
+}
+
+.taskbar {
+  display: flex;
+  justify-content: space-between;
+  margin: auto calc(-1.2 * var(--u)) calc(-1.2 * var(--u));
+  padding: calc(0.3 * var(--u)) calc(1.2 * var(--u));
+  background: var(--cx-wall);
+  color: var(--cx-sky);
+}
+
+.ok {
+  color: var(--cx-ok);
+}
+
+.warn {
+  color: var(--cx-lamp);
+}
+
+.threat {
+  color: var(--cx-threat);
+}
+
+.sky {
+  color: var(--cx-sky);
+}
+
+.list {
+  display: grid;
+  gap: calc(0.6 * var(--u));
+  list-style: none;
+}
+
+.list [data-done] {
+  color: var(--cx-ok);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(0.6 * var(--u));
+  list-style: none;
+  text-align: center;
+}
+
+.grid li {
+  background: var(--cx-wall);
+}
+
+.grid [data-done] {
+  background: color-mix(in srgb, var(--cx-ok) 30%, var(--cx-wall));
+  color: var(--cx-ok);
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: 5.2em 1fr 3.4em;
+  align-items: center;
+  gap: calc(0.6 * var(--u));
+}
+
+.bar {
+  display: block;
+  inline-size: 100%;
+  block-size: calc(1.4 * var(--u));
+}
+
+.track {
+  fill: var(--cx-wall);
+}
+
+.fill {
+  fill: var(--cx-sky);
+}
+
+.bar[data-tone='ok'] .fill {
+  fill: var(--cx-ok);
+}
+
+.bar[data-tone='warn'] .fill {
+  fill: var(--cx-lamp);
+}
+
+.bar[data-tone='threat'] .fill {
+  fill: var(--cx-threat);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor {
+    animation: blink 1s steps(1, end) infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

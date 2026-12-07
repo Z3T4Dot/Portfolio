@@ -1,0 +1,257 @@
+/*
+ * Dirección del hub de Cyber Ops (2026-10-19), 09 §12 (objetivos ≥ 44 px, foco visible, 1.4.10) y §12.3:
+ * la vista de la noche sobre el marco de la sala. Tintas: la paleta --cx-* y los alias de hub.module.css.
+ * El cielo se mueve solo dentro de prefers-reduced-motion: no-preference; nada parpadea más de 3 veces por
+ * segundo y la estrella fugaz pasa una vez cada 9 s.
+ */
+.overlay {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: auto;
+  background: var(--cx-night);
+  color: var(--cx-ink);
+}
+
+/* El contenedor recibe el foco al abrir solo para que el lector diga su nombre: no es un control. */
+.overlay:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: open var(--duration-quick) var(--ease);
+  }
+  .line {
+    animation: open var(--duration-quick) var(--ease);
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Tintas */
+.night {
+  fill: var(--cx-night);
+}
+.wall {
+  fill: var(--cx-wall);
+}
+.deep {
+  fill: var(--cx-deep);
+}
+.prussian {
+  fill: var(--cx-prussian);
+}
+.cobalt {
+  fill: var(--cx-cobalt);
+}
+.sky {
+  fill: var(--cx-sky);
+}
+.mist {
+  fill: var(--cx-mist);
+}
+.white {
+  fill: var(--cx-white);
+}
+.lamp {
+  fill: var(--cx-lamp);
+}
+.lampSoft {
+  fill: var(--cx-lamp-soft);
+}
+.ok {
+  fill: var(--cx-ok);
+}
+.threat {
+  fill: var(--cx-threat);
+}
+
+.glow {
+  opacity: 0.35;
+}
+
+/* Sin movimiento, la estrella fugaz no se ve. */
+.shoot {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .twinkleA {
+    animation: twinkle 3.3s steps(1, end) infinite;
+  }
+  .twinkleB {
+    animation: twinkle 4.7s steps(1, end) -1.4s infinite;
+  }
+  .twinkleC {
+    animation: twinkle 6.1s steps(1, end) -3s infinite;
+  }
+  .winA {
+    animation: window 11s steps(1, end) infinite;
+  }
+  .winB {
+    animation: window 13s steps(1, end) -6s infinite;
+  }
+  .beacon {
+    animation: beacon 2.4s steps(1, end) infinite;
+  }
+  .shoot {
+    animation: shoot 9s steps(24, end) 2s infinite;
+  }
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.25;
+  }
+  78% {
+    opacity: 1;
+  }
+}
+
+@keyframes window {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0;
+  }
+}
+
+@keyframes beacon {
+  0% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0.2;
+  }
+}
+
+/* Cruza el cielo en diagonal durante el primer 8 % del ciclo y desaparece. */
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  1% {
+    opacity: 1;
+  }
+  7% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0;
+    transform: translate(64px, 32px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(64px, 32px);
+  }
+}
+
+/* ── Texto y controles ──────────────────────────────────────────────────────────────────────────── */
+.close {
+  position: relative;
+  justify-self: end;
+  margin: var(--space-2);
+}
+
+.panel {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  display: grid;
+  gap: var(--space-2);
+  inline-size: min(40rem, calc(100% - 2 * var(--space-3)));
+  margin-block-end: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--cx-accent);
+  background: color-mix(in srgb, var(--cx-night) 88%, transparent);
+  box-shadow: 0 var(--space-1) 0 var(--cx-night);
+}
+
+.title {
+  margin: 0;
+  color: var(--cx-dim);
+  font: 600 var(--step--1) / 1.3 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.message {
+  margin: 0;
+  min-block-size: 2.6em;
+  color: var(--cx-ink);
+  font: 600 clamp(0.9375rem, 3.4cqi, 1.5rem) / 1.3 var(--font-mono);
+  text-wrap: balance;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.count {
+  margin: 0;
+  color: var(--cx-dim);
+  font: var(--step--1) / 1 var(--font-mono);
+}
+
+.button {
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--cx-line);
+  border-radius: 0;
+  background: var(--cx-surface);
+  box-shadow: 0 var(--space-1) 0 var(--cx-night);
+  color: var(--cx-ink);
+  font: 600 var(--step--1) / 1 var(--font-mono);
+  cursor: pointer;
+}
+
+.button:active {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 var(--cx-night);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--cx-raised);
+  }
+}
+
+/* Marco bajo (móvil): menos aire para que mensaje y controles quepan sin desplazar. */
+@container (max-height: 260px) {
+  .panel {
+    gap: var(--space-1);
+    margin-block-end: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+  .title {
+    display: none;
+  }
+  .close {
+    margin: var(--space-1);
+  }
+}

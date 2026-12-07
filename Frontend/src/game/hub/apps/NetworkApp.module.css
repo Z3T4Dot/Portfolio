@@ -1,0 +1,732 @@
+/*
+ * Contrato de la ronda 5 (§4.4) y Blueprint 09 §4.3: el mapa de la red de casa en pixel art. La
+ * geometría repite la de network.ts (viewBox 320 × 272): posiciones de los botones y etiquetas en % y
+ * recorridos de los paquetes en unidades del viewBox (en SVG, px de transform = unidades de usuario).
+ *   internet (40, 40) · router (160, 40) · ops-pc (280, 40) · switch (160, 120) · srv-01 (160, 184)
+ * Solo alias --cx-* (nunca un hex); nada de style inline (CSP). Cada estado se lee en texto y en trazo
+ * o patrón, no solo en color (1.4.1).
+ */
+.app {
+  display: grid;
+  grid-template-areas:
+    'caption'
+    'offline'
+    'map'
+    'traffic'
+    'logs'
+    'still'
+    'table'
+    'panel';
+  gap: var(--space-3);
+  align-content: start;
+}
+
+@container (min-width: 640px) {
+  .app {
+    grid-template-columns: minmax(0, 1.5fr) minmax(13rem, 1fr);
+    grid-template-areas:
+      'caption caption'
+      'offline offline'
+      'map panel'
+      'traffic panel'
+      'logs panel'
+      'still panel'
+      'table panel';
+    align-items: start;
+  }
+}
+
+.caption {
+  grid-area: caption;
+  margin: 0;
+  color: var(--cx-dim);
+}
+
+/* Sin red: aviso con marco de trazos y una cruz, además del color. */
+.offlineNote {
+  grid-area: offline;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px dashed var(--cx-threat);
+  background: var(--cx-bg);
+}
+
+.offlineMark {
+  color: var(--cx-threat);
+  font-weight: 700;
+}
+
+.map {
+  grid-area: map;
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 18rem;
+  max-inline-size: 36rem;
+  aspect-ratio: 320 / 272;
+  /* Marco con sombra interior: un borde cambiaría la caja y descuadraría los % de los botones. */
+  box-shadow: inset 0 0 0 2px var(--cx-line-soft);
+  background-color: var(--cx-bg);
+  background-image: radial-gradient(var(--cx-line-soft) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Enlaces. Cable e interno: trazo lleno. Wifi: guiones cortos (radio). WAN: lleno y tenue. */
+.wire {
+  fill: none;
+  stroke-width: 2;
+}
+
+.wan,
+.internal {
+  stroke: var(--cx-dim);
+}
+
+.cable {
+  stroke: var(--cx-ink);
+}
+
+.wifi {
+  stroke: var(--cx-ok);
+  stroke-dasharray: 4 4;
+}
+
+/* Caído: amenaza, guiones separados y una cruz en el medio (además de la etiqueta "sin wifi"). */
+.wire.down {
+  stroke: var(--cx-threat);
+  stroke-dasharray: 2 8;
+}
+
+.fault {
+  fill: var(--cx-threat);
+}
+
+/* --- Tráfico real (el diario de la simulación): un paquete por los enlaces, de un equipo a otro.
+   Puntos: internet (40, 40) · router (160, 40) · ops-pc (280, 40) · srv-01 (160, 184), con el switch
+   en el camino de srv-01. Un tramo horizontal mide 120 (240 hasta internet) y el vertical, 144. */
+.packet {
+  opacity: 0;
+  animation-duration: 1.2s;
+  animation-timing-function: steps(12);
+  animation-fill-mode: forwards;
+}
+
+.request {
+  fill: var(--cx-lamp);
+}
+
+/* El reenvío de logs (srv-01 → PC) pasa solo y a menudo: más tenue. */
+.logsPacket {
+  fill: var(--cx-dim);
+}
+
+.routePcSrv {
+  animation-name: pc-srv;
+}
+
+.routeSrvPc {
+  animation-name: srv-pc;
+}
+
+.routePcRouter {
+  animation-name: pc-router;
+}
+
+.routeRouterPc {
+  animation-name: router-pc;
+}
+
+.routePcInternet,
+.routeInternetPc,
+.routeSrvInternet,
+.routeInternetSrv {
+  animation-duration: 1.6s;
+  animation-timing-function: steps(16);
+}
+
+.routePcInternet {
+  animation-name: pc-internet;
+}
+
+.routeInternetPc {
+  animation-name: internet-pc;
+}
+
+.routeSrvRouter {
+  animation-name: srv-router;
+}
+
+.routeRouterSrv {
+  animation-name: router-srv;
+}
+
+.routeSrvInternet {
+  animation-name: srv-internet;
+}
+
+.routeInternetSrv {
+  animation-name: internet-srv;
+}
+
+/* Una ráfaga (ab): tres paquetes seguidos. */
+.lag1 {
+  animation-delay: 0.2s;
+}
+
+.lag2 {
+  animation-delay: 0.4s;
+}
+
+/* ops-pc (280, 40) → router (160, 40) → srv-01 (160, 184): 120 + 144 (45 % del camino). */
+@keyframes pc-srv {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(-120px, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-120px, 144px);
+  }
+}
+
+@keyframes srv-pc {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  55% {
+    transform: translate(0, -144px);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(120px, -144px);
+  }
+}
+
+@keyframes pc-router {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-120px, 0);
+  }
+}
+
+@keyframes router-pc {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(120px, 0);
+  }
+}
+
+@keyframes pc-internet {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-240px, 0);
+  }
+}
+
+@keyframes internet-pc {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(240px, 0);
+  }
+}
+
+@keyframes srv-router {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -144px);
+  }
+}
+
+@keyframes router-srv {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 144px);
+  }
+}
+
+/* srv-01 (160, 184) → router (160, 40) → internet (40, 40): 144 + 120 (55 % del camino). */
+@keyframes srv-internet {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  55% {
+    transform: translate(0, -144px);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-120px, -144px);
+  }
+}
+
+@keyframes internet-srv {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(120px, 0);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(120px, 144px);
+  }
+}
+
+/* "Reducir movimiento": nada se mueve (el tráfico queda en la línea de texto). */
+@media (prefers-reduced-motion: reduce) {
+  .packet {
+    display: none;
+  }
+}
+
+/* --- Etiquetas de los enlaces (y = 26 sobre la fila de arriba; el cable, a la izquierda de su tramo). */
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  padding: 0 var(--space-1);
+  background: var(--cx-bg);
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+
+/* WAN: x 100 → 31,25 %; y 26 → 9,559 % */
+.markWan {
+  left: 31.25%;
+  top: 9.5588%;
+}
+
+/* wifi: x 220 → 68,75 % */
+.markWifi {
+  left: 68.75%;
+  top: 9.5588%;
+  color: var(--cx-ok);
+}
+
+.markWifi.markDown {
+  border: 2px dashed var(--cx-threat);
+  color: var(--cx-threat);
+  font-weight: 700;
+}
+
+/* cable: termina en x 154 (48,125 %), a media altura del tramo switch → srv-01 (y 152 → 55,882 %) */
+.markCable {
+  left: 48.125%;
+  top: 55.8824%;
+  translate: -100% -50%;
+}
+
+/* --- Equipos: botones HTML sobre el SVG, centrados en su punto por el cuadro del icono (40 px). */
+.nodes {
+  position: absolute;
+  inset: 0;
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cx-ink);
+  font: inherit;
+  translate: -50% -20px;
+  cursor: pointer;
+}
+
+/* x: 40 → 12,5 %, 160 → 50 %, 280 → 87,5 %. y: 40 → 14,706 %, 120 → 44,118 %, 184 → 67,647 % */
+.node-internet {
+  left: 12.5%;
+  top: 14.7059%;
+}
+
+.node-router {
+  left: 50%;
+  top: 14.7059%;
+}
+
+.node-pc {
+  left: 87.5%;
+  top: 14.7059%;
+}
+
+/* El switch lleva la etiqueta a la derecha: abajo pasa el cable. */
+.node-switch {
+  left: 50%;
+  top: 44.1176%;
+  flex-direction: row;
+  translate: -20px -50%;
+}
+
+.node-srv-01 {
+  left: 50%;
+  top: 67.6471%;
+}
+
+/* Las etiquetas van pegadas (tienen fondo): así el cable que baja del router no asoma entre ellas. */
+.nodeIcon {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  margin-block-end: 2px;
+  border: 2px solid var(--cx-line);
+  background: var(--cx-raised);
+  box-shadow: 2px 2px 0 var(--cx-bg);
+}
+
+.node-switch .nodeIcon {
+  margin: 0 4px 0 0;
+}
+
+.nodeLabel,
+.nodeSub {
+  padding: 0 var(--space-1);
+  background: var(--cx-bg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.nodeSub {
+  color: var(--cx-dim);
+}
+
+.node:hover .nodeIcon {
+  border-color: var(--cx-lamp-soft);
+}
+
+/* Elegido: borde y sombra en lámpara, y la etiqueta subrayada (no solo color, 1.4.1). */
+.node[aria-pressed='true'] .nodeIcon {
+  border-color: var(--cx-lamp);
+  background: var(--cx-line-soft);
+  box-shadow: 2px 2px 0 var(--cx-lamp);
+}
+
+.node[aria-pressed='true'] .nodeLabel {
+  color: var(--cx-lamp);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* El PC sin red: marco a trazos en amenaza. */
+.nodeDown .nodeIcon {
+  border-style: dashed;
+  border-color: var(--cx-threat);
+}
+
+/* srv-01 sin datos, sin sistema o instalándose: marco a trazos tenue. */
+.nodeUnknown .nodeIcon {
+  border-style: dashed;
+  border-color: var(--cx-dim);
+}
+
+.node.statusDegraded .nodeIcon {
+  border-style: dashed;
+  border-color: var(--cx-lamp);
+}
+
+.node.statusDown .nodeIcon {
+  border-color: var(--cx-threat);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--cx-threat) 30%, var(--cx-raised)) 0 3px,
+    var(--cx-raised) 3px 6px
+  );
+}
+
+/* Estado en texto, con icono y patrón: OK (marco lleno), degradado (a trazos), caído (rayado). */
+.status {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 2px solid currentColor;
+  background: var(--cx-bg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.status.statusOk {
+  color: var(--cx-ok);
+}
+
+.status.statusDegraded {
+  border-style: dashed;
+  color: var(--cx-lamp);
+}
+
+/* El texto en --cx-threat sobre el rayado más claro sigue por encima de 4,5:1. */
+.status.statusDown {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--cx-threat) 22%, var(--cx-bg)) 0 2px,
+    var(--cx-bg) 2px 4px
+  );
+  color: var(--cx-threat);
+}
+
+.status.statusUnknown {
+  border-style: dashed;
+  color: var(--cx-dim);
+}
+
+/* --- Servicios de srv-01, a su derecha (x 196 → 61,25 %; y 156 → 57,35 %). */
+.services {
+  position: absolute;
+  left: 61.25%;
+  top: 57.3529%;
+  inline-size: 37%;
+  padding: var(--space-1);
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-bg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.servicesTitle {
+  margin: 0 0 2px;
+  color: var(--cx-dim);
+  white-space: nowrap;
+}
+
+.serviceList {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.servicesNone {
+  margin: 0;
+  color: var(--cx-dim);
+}
+
+.service {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.serviceDown {
+  color: var(--cx-threat);
+}
+
+/* --- Texto: último tráfico, tabla de enlaces y panel de detalles. */
+.traffic {
+  grid-area: traffic;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: var(--cx-px) solid var(--cx-lamp);
+  background: var(--cx-raised);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* El reenvío de logs: su propia línea, más tenue (pasa solo y a menudo). */
+.logsLine {
+  grid-area: logs;
+  border-inline-start-color: var(--cx-dim);
+  color: var(--cx-dim);
+}
+
+.trafficLabel {
+  color: var(--cx-dim);
+}
+
+.still {
+  grid-area: still;
+}
+
+.table {
+  grid-area: table;
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.tableCaption {
+  margin-block-end: var(--space-1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 2px solid var(--cx-line-soft);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--cx-dim);
+  font-weight: 600;
+}
+
+.table tbody th {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* El enlace caído: texto en amenaza y fila rayada (no solo color). */
+.rowDown td,
+.rowDown th {
+  color: var(--cx-threat);
+}
+
+.rowDown {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--cx-threat) 14%, var(--cx-bg)) 0 2px,
+    var(--cx-bg) 2px 6px
+  );
+}
+
+.panel {
+  grid-area: panel;
+  box-sizing: border-box;
+  min-block-size: 8rem;
+  padding: var(--space-3);
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-raised);
+}
+
+.panelTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--cx-dim);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.unitList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unitList .service {
+  white-space: normal;
+}
+
+@media (forced-colors: active) {
+  .wire.down {
+    stroke: GrayText;
+  }
+
+  .fault {
+    fill: CanvasText;
+  }
+}

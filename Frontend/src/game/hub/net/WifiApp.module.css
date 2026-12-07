@@ -1,0 +1,213 @@
+/*
+ * Dirección del hub de 2026-10-19: la app Wifi del escritorio, en el mismo pixel art que las otras apps
+ * (bordes de 2 px y sombras duras; el marco, la etiqueta y los botones vienen de apps.module.css). Vive
+ * dentro de .hub: solo alias --cx-* y tokens, nunca un hex; sin style inline ni URIs data: (CSP).
+ * Contraste sobre la noche: tinta 17:1, --cx-dim 9,6:1, --cx-ok 7,7:1, --cx-threat 8,5:1. El color
+ * nunca va solo: el estado de cada red y de la conexión está en texto (WCAG 1.4.1).
+ */
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.header {
+  margin: 0;
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+}
+
+.iface {
+  color: var(--cx-ink);
+}
+
+.statusArea:empty {
+  display: none;
+}
+
+.connected {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-ok);
+  background: var(--cx-bg);
+  box-shadow: 2px 2px 0 var(--cx-ok);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.okMark {
+  color: var(--cx-ok);
+}
+
+/* --- Redes --- */
+
+.networks {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: var(--space-1);
+  padding: 0;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.network {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-raised);
+  cursor: pointer;
+}
+
+/* El radio cubre la fila (toque y clic llegan a él); el borde y el texto dicen cuál está elegida. */
+.radio {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.network:has(.radio:focus-visible) {
+  outline: 3px solid var(--cx-focus);
+  outline-offset: 2px;
+}
+
+.selected {
+  border-color: var(--cx-lamp);
+  box-shadow: 2px 2px 0 var(--cx-lamp);
+}
+
+.unavailable,
+.unavailable .radio {
+  cursor: not-allowed;
+}
+
+.unavailable .ssid {
+  color: var(--cx-dim);
+}
+
+.ssid {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  grid-column: 1 / -1;
+  color: var(--cx-dim);
+}
+
+/* Cuatro barras de alto creciente; las encendidas, del color de la tinta. */
+.signal {
+  display: inline-flex;
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 16px;
+}
+
+.bar {
+  inline-size: 4px;
+  border: 1px solid var(--cx-dim);
+  background: transparent;
+}
+
+.bar:nth-child(1) {
+  block-size: 25%;
+}
+
+.bar:nth-child(2) {
+  block-size: 50%;
+}
+
+.bar:nth-child(3) {
+  block-size: 75%;
+}
+
+.bar:nth-child(4) {
+  block-size: 100%;
+}
+
+.lit {
+  border-color: var(--cx-ok);
+  background: var(--cx-ok);
+}
+
+/* --- Clave --- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.inputRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.input {
+  box-sizing: border-box;
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--cx-line);
+  border-radius: 0;
+  background: var(--cx-bg);
+  color: var(--cx-ink);
+  font: inherit;
+  font-family: var(--font-mono);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--cx-threat);
+}
+
+.error {
+  margin: 0;
+  color: var(--cx-threat);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Colores forzados: la red elegida y las barras encendidas se sostienen con el texto del sistema. */
+@media (forced-colors: active) {
+  .selected {
+    outline: 2px solid Highlight;
+  }
+
+  .lit {
+    background: CanvasText;
+  }
+}

@@ -1,0 +1,530 @@
+/*
+ * Contrato de la ronda 5 (§5): el navegador del PC, en el mismo pixel art que las otras ventanas (bordes
+ * de 2 px, esquinas vivas, sombras duras de un "píxel"). Vive dentro de .hub: solo alias --cx-* y
+ * tokens, nunca un hex; sin style inline ni URIs de datos (CSP). Contraste sobre la noche (--cx-bg): tinta
+ * 19:1, --cx-dim 10,8:1, --cx-lamp 8,6:1, --cx-ok 8,6:1, --cx-threat 8,4:1. Cabe en 360 px: la barra se
+ * parte en dos filas en una ventana angosta.
+ */
+.app {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  color: var(--cx-ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- Barra */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-block-end: 2px solid var(--cx-line-soft);
+  background: var(--cx-raised);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.tool {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 2px solid var(--cx-line);
+  background: var(--cx-bg);
+  box-shadow: 2px 2px 0 var(--cx-surface);
+  color: var(--cx-ink);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--cx-line-soft);
+}
+
+.tool:active:not(:disabled) {
+  box-shadow: none;
+  translate: 2px 2px;
+}
+
+/* Desactivado: trazo a guiones y tinta tenue (no solo color); sin sombra. */
+.tool:disabled {
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--cx-dim);
+  cursor: not-allowed;
+}
+
+.addressRow {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: stretch;
+  min-inline-size: 0;
+  border: 2px solid var(--cx-line);
+  background: var(--cx-bg);
+}
+
+.addressRow:focus-within {
+  outline: 3px solid var(--cx-focus);
+  outline-offset: 2px;
+}
+
+.scheme {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border-inline-end: 2px solid var(--cx-line-soft);
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+/* HTTP sin cifrar: en amenaza y con un marcador de aviso, no solo color. */
+.scheme[data-scheme='http'] {
+  color: var(--cx-threat);
+}
+
+.scheme[data-scheme='http']::before {
+  content: '! ';
+  content: '! ' / '';
+  font-weight: 700;
+}
+
+.scheme[data-scheme='https'] {
+  color: var(--cx-ok);
+}
+
+.address {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cx-ink);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+/* El anillo de foco lo dibuja la fila entera (:focus-within). */
+.address:focus-visible {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- Carga */
+
+.loading {
+  padding: 0 var(--space-3) var(--space-2);
+  border-block-end: 2px solid var(--cx-line-soft);
+  background: var(--cx-raised);
+}
+
+/* Una franja que avanza a saltos (indeterminada); quieta con "reducir movimiento". */
+.loadingBar {
+  display: block;
+  block-size: 4px;
+  margin-block-end: var(--space-1);
+  background-image: linear-gradient(90deg, var(--cx-lamp) 0 25%, transparent 25% 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: sweep 1.2s steps(8) infinite;
+}
+
+@keyframes sweep {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingBar {
+    background-image: repeating-linear-gradient(90deg, var(--cx-lamp) 0 8px, transparent 8px 12px);
+    animation: none;
+  }
+}
+
+.loadingText {
+  margin: 0;
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+/* ---------------------------------------------------------------- Página */
+
+.content {
+  flex: 1 1 auto;
+  min-block-size: 12rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  background: var(--cx-bg);
+  scrollbar-color: var(--cx-line) var(--cx-bg);
+}
+
+.content[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+@container (min-width: 480px) {
+  .content {
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-inline-size: 72ch;
+}
+
+.pageTitle {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.h4 {
+  margin: var(--space-2) 0 0;
+  color: var(--cx-lamp);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lede {
+  margin: 0;
+}
+
+.dim {
+  margin: 0;
+  color: var(--cx-dim);
+  font-size: var(--step--1);
+}
+
+/* Enlace de texto subrayado siempre (no solo color, 1.4.1), con objetivo de al menos 24 px. */
+.link {
+  display: inline-block;
+  min-block-size: 24px;
+  color: var(--cx-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--cx-lamp);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.link:hover {
+  color: var(--cx-lamp-soft);
+}
+
+.warnBox {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px dashed var(--cx-threat);
+}
+
+.bookmarks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookmark {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-raised);
+}
+
+.bookmarkUrl {
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+
+.bookmarkNote {
+  font-size: var(--step--1);
+}
+
+/* Lo que sirve un equipo (router, nginx): marco de "otra pantalla", en monoespaciada. */
+.device {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--cx-line);
+  background: var(--cx-surface);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px var(--space-3);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--cx-dim);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.caption {
+  margin-block-end: var(--space-1);
+  color: var(--cx-lamp);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 2px solid var(--cx-line-soft);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--cx-dim);
+  font-weight: 600;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+/* En una ventana angosta las celdas parten (la MAC incluida) en lugar de esconder columnas. */
+@container (max-width: 520px) {
+  .table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Clientes del router: tabla en una ventana ancha, fichas en una angosta (solo una se muestra). */
+.clientCards {
+  display: none;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--space-2);
+  border: 2px solid var(--cx-line-soft);
+}
+
+@container (max-width: 520px) {
+  .clientTable {
+    display: none;
+  }
+
+  .clientCards {
+    display: block;
+  }
+}
+
+/* Unidad caída: en amenaza y rayada (no solo color). */
+.rowBad th,
+.rowBad td {
+  color: var(--cx-threat);
+}
+
+.rowBad {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--cx-threat) 14%, var(--cx-surface)) 0 2px,
+    var(--cx-surface) 2px 6px
+  );
+}
+
+/* La página de error de nginx: centrada y sin adornos, como la de verdad. */
+.serverError {
+  padding: var(--space-4) var(--space-3);
+  border: 2px solid var(--cx-line-soft);
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+.serverError p {
+  margin: 0;
+}
+
+.rule {
+  margin: var(--space-3) 0;
+  border: 0;
+  border-block-start: 2px solid var(--cx-line-soft);
+}
+
+.json {
+  margin: 0;
+  padding: var(--space-3);
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-surface);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bigIp {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--cx-lamp);
+  color: var(--cx-lamp);
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+}
+
+/* Página de error del navegador. */
+.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.errorIcon {
+  inline-size: 48px;
+  block-size: 48px;
+  fill: var(--cx-dim);
+}
+
+.errorDetail {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.errorCode {
+  margin: 0;
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.02em;
+}
+
+/* Recuadro "Qué significa": el modo aprendizaje del navegador. Borde de lámpara a la izquierda. */
+.explain {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-line-soft);
+  border-inline-start: var(--cx-px) solid var(--cx-lamp);
+  background: var(--cx-raised);
+}
+
+.explainLabel {
+  margin: 0;
+  color: var(--cx-lamp);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.explainText {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Barra de estado */
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-block-start: 2px solid var(--cx-line-soft);
+  background: var(--cx-raised);
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.statusNet::before {
+  content: '✕ ';
+  content: '✕ ' / '';
+  color: var(--cx-threat);
+}
+
+.statusNet[data-online]::before {
+  content: '● ';
+  content: '● ' / '';
+  color: var(--cx-ok);
+}
+
+.tag {
+  padding: 0 var(--space-1);
+  border: 2px solid var(--cx-lamp);
+  color: var(--cx-lamp);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .tool:disabled {
+    color: GrayText;
+  }
+}

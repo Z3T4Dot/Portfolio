@@ -1,0 +1,27 @@
+/*
+ * Dirección de 2026-10-19: marcador de puntos para la barra de tareas del escritorio. Rectángulo de
+ * borde de 2 px y sombra dura de un "píxel", como los botones (apps.module.css); cifras en mono.
+ * --cx-lamp sobre --cx-bg pasa 7:1.
+ */
+.badge {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 32px;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--cx-lamp);
+  background: var(--cx-bg);
+  box-shadow: 2px 2px 0 var(--cx-bg);
+  color: var(--cx-lamp);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.digits {
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}

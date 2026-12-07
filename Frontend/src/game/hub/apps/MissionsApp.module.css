@@ -1,0 +1,185 @@
+/*
+ * Blueprint 09 §3.3: filas separadas por una línea, sin tarjetas. Apila estado y botón bajo 420 px.
+ * Dirección de 2026-10-19: arriba, los puntos; cada fila lleva su recompensa y su estado.
+ */
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-block-end: var(--space-3);
+  border-block-end: 2px solid var(--cx-line-soft);
+}
+
+.total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+/* Falta algo para jugar: un aviso en lugar de los enlaces. Marco rojo y rayado, y el texto lo dice. */
+.locked {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-threat);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--cx-threat) 14%, var(--cx-bg)) 0 4px,
+    var(--cx-bg) 4px 8px
+  );
+  color: var(--cx-ink);
+  font-weight: 600;
+}
+
+.locked p {
+  margin: 0;
+}
+
+.missingTitle,
+.missing {
+  grid-column: 2;
+}
+
+.missing {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-weight: 400;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'badge title title'
+    'badge summary summary'
+    'badge meta play';
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding-block: var(--space-3);
+}
+
+.item + .item {
+  border-block-start: 2px solid var(--cx-line-soft);
+}
+
+@container (min-width: 420px) {
+  .item {
+    grid-template-areas:
+      'badge title meta'
+      'badge summary play';
+    column-gap: var(--space-4);
+  }
+}
+
+.badge {
+  grid-area: badge;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-bg);
+}
+
+/* Próximamente: la insignia en marco a trazos; el estado lo dice el texto. */
+.upcoming .badge {
+  border-style: dashed;
+}
+
+.title {
+  grid-area: title;
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.summary {
+  grid-area: summary;
+  margin: 0;
+  color: var(--cx-dim);
+}
+
+.meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+@container (min-width: 420px) {
+  .meta {
+    justify-content: flex-end;
+  }
+}
+
+.reward {
+  color: var(--cx-lamp);
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--cx-dim);
+  white-space: nowrap;
+}
+
+/* Cuadro vacío: "aún sin jugar". El estado lo dice el texto; el cuadro solo lo acompaña (1.4.1). */
+.statusMark {
+  inline-size: 8px;
+  block-size: 8px;
+  border: 2px solid currentColor;
+}
+
+.stateCompleted {
+  color: var(--cx-ok);
+}
+
+.stateStarted {
+  color: var(--cx-lamp);
+}
+
+.stateTodo {
+  color: var(--cx-threat);
+}
+
+.stateSoon .statusMark {
+  border-style: dashed;
+}
+
+.play {
+  grid-area: play;
+  justify-self: end;
+}
+
+.footer {
+  padding-block-start: var(--space-3);
+  border-block-start: 2px solid var(--cx-line-soft);
+}

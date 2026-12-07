@@ -1,0 +1,279 @@
+/*
+ * Blueprint 09 §3.4 y §12: la ventana Misión. Vive dentro de .hub (hub.module.css): usa sus alias
+ * --cx-*; nunca un hex (CSP y tokens). Estados siempre con texto + forma, no solo color (1.4.1).
+ */
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-y: auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-end: var(--space-2);
+  border-block-end: 2px solid var(--cx-line-soft);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+.title:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 2px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.h4 {
+  margin: var(--space-2) 0 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cx-dim);
+}
+
+.para {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sim {
+  font-family: var(--font-mono);
+}
+
+.reward {
+  margin: 0;
+  color: var(--cx-lamp);
+  font-family: var(--font-mono);
+}
+
+.points,
+.total {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* Lista de objetivos */
+.objList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.objPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+}
+
+.flag {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--cx-dim);
+}
+
+.obj {
+  padding: var(--space-2);
+  border: 2px solid var(--cx-line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.objDone {
+  border-color: var(--cx-ok);
+}
+
+.objHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.objName {
+  font-weight: 600;
+}
+
+.mark {
+  inline-size: 12px;
+  block-size: 12px;
+  border: 2px solid currentColor;
+  flex: none;
+}
+
+.markTodo {
+  color: var(--cx-threat);
+}
+
+.markDone {
+  color: var(--cx-ok);
+  background: var(--cx-ok);
+}
+
+.state {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+.stateOk {
+  color: var(--cx-ok);
+}
+
+.stateTodo {
+  color: var(--cx-dim);
+}
+
+.detail {
+  margin: 0;
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+
+/* Decisiones (clasificar, causa, respuesta, postmortem) */
+.choice {
+  margin: 0;
+  padding: var(--space-2);
+  border: 2px solid var(--cx-line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+
+.option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  min-block-size: 32px;
+  cursor: pointer;
+}
+
+.optNote {
+  color: var(--cx-dim);
+}
+
+.hintBox {
+  font-size: var(--step--1);
+}
+
+.hintBox summary {
+  cursor: pointer;
+  color: var(--cx-lamp);
+}
+
+/* Panel de escenario (oleada, auth.log) */
+.scenario {
+  padding: var(--space-2);
+  border: 2px dashed var(--cx-line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.scTitle {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--cx-dim);
+}
+
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+
+.log code {
+  color: var(--cx-ink);
+}
+
+/* Debrief */
+.completed {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+  color: var(--cx-ok);
+}
+
+.breakdown {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+}
+
+.breakdown li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-block-end: 1px solid var(--cx-line-soft);
+  padding-block-end: 2px;
+}
+
+.bpts {
+  color: var(--cx-lamp);
+  white-space: nowrap;
+}
+
+.idea {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.exits {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.exit {
+  color: var(--cx-lamp);
+}

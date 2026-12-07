@@ -1,0 +1,478 @@
+/*
+ * Blueprint 09, dirección del hub de 2026-10-19: el escritorio del monitor del PJ. Cromo de SO retro en
+ * pixel art sobre la paleta de noche (alias --cx-* de hub.module.css, nunca un hex): bordes de 2 y 4 px,
+ * esquinas vivas, barras de título con un tramado de píxeles y biseles duros.
+ * Posición, tamaño y apilado llegan como variables escritas desde JS (G7; la CSP no admite style
+ * inline): --wx, --wy, --ww, --wh, --wz.
+ * Contraste (texto ≥ 4.5:1): blanco sobre cobalto con tramado 4.9:1; bruma sobre prusia con tramado 6:1;
+ * cielo sobre muro 9.6:1. Bordes de control en cielo (≥ 3:1, WCAG 1.4.11).
+ */
+.desktop {
+  --bar-h: 40px;
+  --ctl: 32px;
+  --grip: 24px;
+  --dither-on: color-mix(in srgb, var(--cx-sky) 12%, transparent);
+
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: var(--desktop-min-block, 70svh);
+  /* Papel de plano de noche: rejilla de 32 px */
+  background-color: var(--cx-raised);
+  background-image:
+    linear-gradient(var(--cx-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cx-line-soft) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--cx-ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.area {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 0;
+}
+
+/* ---------------------------------------------------------------- Íconos del escritorio */
+
+.icons {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 92px);
+  grid-auto-columns: 96px;
+  gap: 4px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+}
+
+.icon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--cx-ink);
+  cursor: pointer;
+}
+
+.iconGlyph {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 2px solid var(--cx-line);
+  background: var(--cx-surface);
+  box-shadow: 4px 4px 0 0 var(--cx-bg);
+}
+
+/* 16 → 32 px: un múltiplo entero mantiene los píxeles nítidos */
+.iconGlyph svg {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+.iconLabel {
+  max-inline-size: 100%;
+  padding: 0 4px;
+  background: var(--cx-raised);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .icon:hover .iconLabel {
+    background: var(--cx-cobalt);
+  }
+}
+
+/* El ícono enfocado sube sobre las ventanas (WCAG 2.4.11: el foco no queda tapado). */
+.icon:focus-visible {
+  z-index: 999;
+}
+
+.icon:focus-visible .iconLabel {
+  background: var(--cx-cobalt);
+}
+
+/* ---------------------------------------------------------------- Ventana */
+
+.window {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: var(--wz, 1);
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--ww, 320px);
+  block-size: var(--wh, 240px);
+  min-inline-size: 0;
+  translate: var(--wx, 0) var(--wy, 0);
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-surface);
+  box-shadow: var(--cx-px) var(--cx-px) 0 0 var(--cx-bg);
+  /* Abrir y minimizar: cuatro cuadros, como un sprite (sin interpolación suave) */
+  transform-origin: 50% 100%;
+  transition-property: opacity, scale, display;
+  transition-duration: 160ms;
+  transition-timing-function: steps(4, jump-end);
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  .window {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+.window[hidden] {
+  opacity: 0;
+  scale: 0.92;
+}
+
+.window[data-active] {
+  border-color: var(--cx-line);
+}
+
+.window[data-dragging] {
+  transition: none;
+}
+
+/* Sin medir (prerender): sin posición todavía, mejor no mostrarlas apiladas en la esquina. */
+.desktop:not([data-ready]) .window {
+  visibility: hidden;
+}
+
+.window[data-state='maximized'] {
+  inline-size: 100%;
+  block-size: 100%;
+  translate: none;
+  box-shadow: none;
+}
+
+.desktop .window[data-state='maximized']:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Barra de título: el botón de mover la cubre entera; ícono y título quedan encima sin capturar el
+   puntero, y los controles por encima de todo. */
+.bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--bar-h);
+  padding-inline: 8px 4px;
+  background-color: var(--cx-line-soft);
+  background-image: conic-gradient(var(--dither-on) 25%, transparent 0 50%, var(--dither-on) 0 75%, transparent 0);
+  background-size: 4px 4px;
+  color: var(--cx-mist);
+  user-select: none;
+}
+
+.window[data-active] .bar {
+  background-color: var(--cx-cobalt);
+  color: var(--cx-ink);
+}
+
+.barIcon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-stretch: 100%;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.grip {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  /* Solo las asas bloquean el gesto táctil: el resto de la página se sigue desplazando. */
+  touch-action: none;
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+/* El anillo de foco queda dentro de la barra ("la barra está enfocada"). */
+.desktop .grip:focus-visible {
+  outline-offset: -4px;
+}
+
+.controls {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.ctl {
+  display: grid;
+  place-items: center;
+  inline-size: var(--ctl);
+  block-size: var(--ctl);
+  padding: 0;
+  border: 2px solid var(--cx-line);
+  background: var(--cx-surface);
+  box-shadow: inset -2px -2px 0 0 var(--cx-bg);
+  color: var(--cx-ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ctl:hover {
+    background: var(--cx-raised);
+  }
+
+  .close:hover {
+    color: var(--cx-threat);
+  }
+}
+
+.ctl:active {
+  box-shadow: inset 2px 2px 0 0 var(--cx-bg);
+}
+
+.body {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block-start: 2px solid var(--cx-line-soft);
+  scrollbar-color: var(--cx-line) var(--cx-bg);
+}
+
+/* Barra de estado con el asa de redimensionar, como en un SO de 16 bits: no tapa el cuerpo. */
+.foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  min-block-size: var(--grip);
+  border-block-start: 2px solid var(--cx-line-soft);
+  background: var(--cx-raised);
+}
+
+.resize {
+  display: grid;
+  place-items: center;
+  inline-size: var(--grip);
+  block-size: var(--grip);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cx-dim);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.desktop .resize:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------------------------------------------------------------- Barra de tareas */
+
+.taskbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-block-start: 2px solid var(--cx-line);
+  background: var(--cx-surface);
+}
+
+.slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.tasks {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.tasks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task,
+.reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--target-min);
+  max-inline-size: 14rem;
+  padding-inline: 10px;
+  border: 2px solid var(--cx-line);
+  background: var(--cx-raised);
+  box-shadow: inset -2px -2px 0 0 var(--cx-bg);
+  color: var(--cx-ink);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.taskIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.taskLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Activa: hundida. Minimizada: contorno de trazos y tinta tenue (además de aria-pressed). */
+.task[aria-pressed='true'] {
+  background-color: var(--cx-cobalt);
+  box-shadow: inset 2px 2px 0 0 var(--cx-bg);
+}
+
+.task[data-state='minimized'] {
+  border-style: dashed;
+  background: var(--cx-surface);
+  box-shadow: none;
+  color: var(--cx-dim);
+}
+
+.reset {
+  flex: none;
+  background: var(--cx-surface);
+}
+
+@media (hover: hover) {
+  .task:hover,
+  .reset:hover {
+    border-color: var(--cx-ink);
+  }
+}
+
+.task:active,
+.reset:active {
+  box-shadow: inset 2px 2px 0 0 var(--cx-bg);
+}
+
+.hint {
+  padding: 4px 10px 6px;
+  background: var(--cx-surface);
+  color: var(--cx-dim);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+/* ---------------------------------------------------------------- Táctil y estrecho */
+
+@media (pointer: coarse) {
+  .desktop {
+    --bar-h: 48px;
+    --ctl: 44px;
+    --grip: 32px;
+  }
+}
+
+/* < 760 px (lo decide Desktop al medir): íconos en una franja arriba y una sola ventana a todo lo
+   ancho, elegida desde la barra de tareas. Sin arrastre libre ni maximizar; el cuerpo se desplaza. */
+.desktop[data-compact] {
+  min-block-size: max(var(--desktop-min-block, 70svh), 24rem);
+}
+
+.desktop[data-compact] .area {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.desktop[data-compact] .icons {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+}
+
+.desktop[data-compact] .icon {
+  inline-size: 4rem;
+  min-block-size: var(--target-min);
+  block-size: auto;
+}
+
+.desktop[data-compact] .iconGlyph {
+  inline-size: 36px;
+  block-size: 36px;
+  box-shadow: none;
+}
+
+.desktop[data-compact] .iconGlyph svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.desktop[data-compact] .window {
+  position: relative;
+  grid-row: 2;
+  inset: auto;
+  inline-size: auto;
+  block-size: auto;
+  min-block-size: 0;
+  margin: 0 8px 8px;
+  translate: none;
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- Movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    transition: none;
+  }
+}

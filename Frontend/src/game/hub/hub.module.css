@@ -1,0 +1,42 @@
+/*
+ * Blueprint 09 §3.3, dirección del hub de Cyber Ops (2026-10-19): una sala de noche en pixel art con el
+ * PJ tecleando; al acercarse a su monitor, un escritorio de ventanas operable. Esta raíz fija la tinta
+ * de todo lo que vive dentro (escena, ventanas, terminal y apps): siempre de noche, en ambos temas.
+ * Los componentes usan estos alias (--cx-*) y nunca un hex.
+ */
+.hub {
+  /* Alias de uso, sobre la paleta de tokens.css */
+  --cx-bg: var(--cx-night);
+  --cx-surface: var(--cx-wall);
+  --cx-raised: var(--cx-deep);
+  --cx-ink: var(--cx-white);
+  --cx-dim: var(--cx-sky);
+  --cx-line: var(--cx-sky);
+  --cx-line-soft: var(--cx-prussian);
+  --cx-accent: var(--cx-sky);
+  --cx-focus: var(--cx-lamp-soft);
+  /* Un "píxel" de la ilustración y de los bordes de ventana. */
+  --cx-px: 4px;
+
+  /* Tokens del sitio dentro de la sala, para Button y demás componentes compartidos. */
+  --paper: var(--cx-wall);
+  --surface: var(--cx-wall);
+  --surface-2: var(--cx-deep);
+  --ink: var(--cx-white);
+  --muted: var(--cx-sky);
+  --line: var(--cx-prussian);
+  --line-ui: var(--cx-sky);
+  --accent: var(--cx-sky);
+  --accent-wash: var(--cx-cobalt);
+
+  position: relative;
+  isolation: isolate;
+  background: var(--cx-bg);
+  color: var(--cx-ink);
+  color-scheme: dark;
+}
+
+.hub :focus-visible {
+  outline: 3px solid var(--cx-focus);
+  outline-offset: 3px;
+}

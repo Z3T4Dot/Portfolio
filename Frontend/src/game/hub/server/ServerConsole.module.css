@@ -1,0 +1,56 @@
+/*
+ * Contrato de la ronda 5 §4.3: la pantalla del rack cuando srv-01 no tiene consola (apagado, o con el
+ * técnico). La consola en sí usa shell/ShellView.module.css. Tinta --cx-* del hub, sin hex, sin estilos en
+ * atributo. Contrastes como en la consola (todo ≥ 4.5:1 sobre --cx-bg).
+ */
+.dark {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  background: var(--cx-bg);
+  cursor: default;
+}
+
+.darkTitle {
+  margin: 0;
+  color: var(--cx-ink);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.darkText {
+  max-inline-size: 60ch;
+  margin: 0;
+  color: var(--cx-dim);
+}
+
+/* El botón de encendido del servidor: 44 px de alto como mínimo (03). */
+.power {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--cx-line);
+  background: var(--cx-surface);
+  color: var(--cx-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.power:hover {
+  background: var(--cx-raised);
+}
+
+.power:focus-visible {
+  outline: 3px solid var(--cx-focus);
+  outline-offset: 3px;
+}
+
+.powerIcon {
+  color: var(--cx-ok);
+}

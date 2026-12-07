@@ -1,0 +1,172 @@
+/*
+ * Blueprint 09 §3.3 y dirección del hub de 2026-10-19: la página de Cyber Ops a sangre, de noche en
+ * ambos temas (tinta de .hub). Arriba, la introducción tipográfica en la columna del sitio; en medio, la
+ * sala o el escritorio a todo el ancho; abajo, la lista de misiones y las salidas a lo real.
+ */
+.intro,
+.missions {
+  max-inline-size: calc(1280px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.intro {
+  padding-block: var(--space-8) var(--space-6);
+}
+
+.kicker {
+  color: var(--cx-dim);
+  font-size: var(--step--1);
+  font-stretch: 87.5%;
+  font-weight: 600;
+}
+
+.title {
+  /* Elemento compartido del cambio de ruta (base.css): llega desde el título de la página anterior. */
+  view-transition-name: page-title;
+  margin-block-start: var(--space-2);
+  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+}
+
+.lede {
+  max-inline-size: 38rem;
+  margin-block-start: var(--space-4);
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.origin {
+  max-inline-size: 38rem;
+  margin-block-start: var(--space-4);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--cx-lamp);
+  font-size: var(--step-0);
+  line-height: var(--leading-secondary);
+}
+
+.simulated {
+  max-inline-size: 38rem;
+  margin-block-start: var(--space-4);
+  color: var(--cx-dim);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+.simulated summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  color: var(--cx-ink);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+}
+
+.simulated p {
+  margin-block-start: var(--space-2);
+}
+
+/* La sala o el escritorio: a todo el ancho, con su barra de control encima. */
+.stage {
+  position: relative;
+  border-block: 2px solid var(--cx-line-soft);
+}
+
+.stage:focus {
+  outline: none;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  border: 2px solid var(--cx-line);
+  background: var(--cx-surface);
+  color: var(--cx-ink);
+  font-size: var(--step--1);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--cx-cobalt);
+}
+
+/* El instalador y el escritorio ocupan la pantalla del PC: se encienden desde una línea, en pasos de píxel. */
+.screen {
+  --desktop-min-block: min(78svh, 760px);
+  --os-min-block: min(78svh, 760px);
+}
+
+/* Mientras llega el chunk del instalador o del escritorio. */
+.booting {
+  display: grid;
+  place-items: center;
+  min-block-size: min(78svh, 760px);
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+}
+
+/* Contenedor de la terminal (para los clics de teclado): ocupa todo el cuerpo de la ventana. */
+.fill {
+  block-size: 100%;
+}
+
+.clock {
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen {
+    animation: power-on 420ms steps(7) both;
+  }
+}
+
+@keyframes power-on {
+  from {
+    clip-path: inset(49.5% 0);
+  }
+
+  40% {
+    clip-path: inset(49.5% 0 49.5% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.missions {
+  padding-block: var(--space-7) var(--space-8);
+}
+
+.h2 {
+  margin-block-end: var(--space-4);
+  font-size: var(--step-3);
+  font-stretch: 125%;
+  font-weight: 800;
+}
+
+.real {
+  margin-block-start: var(--space-5);
+  color: var(--cx-dim);
+}
+
+.real span {
+  color: var(--cx-ink);
+  font-weight: 700;
+}
+
+.real a {
+  color: var(--cx-ink);
+}

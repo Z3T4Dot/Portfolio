@@ -1,0 +1,455 @@
+/*
+ * Dirección del hub de 2026-10-19: el instalador de srv-01 en el portátil del rack, en modo texto
+ * (TUI): todo monoespaciado, un panel con borde doble y su título encajado en el borde, barra de
+ * selección invertida y botones "< Siguiente >". A propósito distinto del instalador gráfico del PC
+ * (os/). Vive dentro de .hub (hub.module.css): solo alias --cx-* y tokens, nunca un hex; sin style
+ * inline ni URIs data: (CSP).
+ * Contraste sobre --cx-deep (#0d2c6b): --cx-mist 10.3:1, --cx-sky 7.5:1, --cx-ok 6.0:1, --cx-lamp
+ * 6.0:1, --cx-threat 6.5:1. Barra de selección: --cx-night sobre --cx-sky 10.8:1. El color nunca va
+ * solo: la selección lleva "(*)", los riesgos "!", el registro "[  OK  ]" (WCAG 1.4.1).
+ */
+.console {
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  background: var(--cx-wall);
+  color: var(--cx-mist);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@container (min-width: 560px) {
+  .console {
+    padding: var(--space-6) var(--space-5) var(--space-5);
+  }
+}
+
+.screen {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  border: 6px double var(--cx-sky);
+  background: var(--cx-deep);
+  box-shadow: var(--space-2) var(--space-2) 0 var(--cx-night);
+}
+
+@container (min-width: 560px) {
+  .screen {
+    padding: var(--space-5) var(--space-5) var(--space-4);
+  }
+}
+
+/* El título corta el borde de arriba, como en un diálogo de texto. */
+.titlebar {
+  position: absolute;
+  inset-block-start: calc(-0.75em - 3px);
+  inset-inline: var(--space-3);
+  overflow: hidden;
+  margin: 0;
+  color: var(--cx-white);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titlebar > span {
+  padding-block: 0;
+  background: var(--cx-deep);
+}
+
+.titlebar > span:first-child {
+  padding-inline-start: var(--space-2);
+}
+
+.titlebar > span:last-child {
+  padding-inline-end: var(--space-2);
+}
+
+/* Etiqueta de datos simulados (09 §1.4, regla 1: texto, no solo un icono). */
+.tag {
+  color: var(--cx-lamp);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.body,
+.form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.heading {
+  margin: 0;
+  color: var(--cx-white);
+  font-size: var(--step-0);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.heading::before {
+  content: '== ';
+  content: '== ' / '';
+  color: var(--cx-sky);
+}
+
+.stepOf,
+.dim,
+.hint,
+.fqdn {
+  margin: 0;
+  color: var(--cx-sky);
+}
+
+.lede,
+.note {
+  max-inline-size: 64ch;
+  margin: 0;
+}
+
+.note {
+  color: var(--cx-sky);
+}
+
+/* --- Arranque --- */
+
+.post {
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 2px solid var(--cx-sky);
+  background: var(--cx-night);
+}
+
+.postLine {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.postLine:last-child {
+  color: var(--cx-lamp);
+}
+
+/* --- Nombre de host --- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--cx-white);
+  font-weight: 600;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-inline-size: 28ch;
+}
+
+.prompt {
+  color: var(--cx-lamp);
+}
+
+.input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 2px solid var(--cx-sky);
+  border-radius: 0;
+  background: var(--cx-night);
+  color: var(--cx-white);
+  font: inherit;
+  caret-color: var(--cx-lamp);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--cx-threat);
+}
+
+.error {
+  margin: 0;
+  color: var(--cx-threat);
+  font-weight: 600;
+}
+
+/* --- Opciones: radios reales debajo de cada fila, la fila entera es la etiqueta --- */
+
+.choices {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr);
+  column-gap: 1ch;
+  align-content: center;
+  min-block-size: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+/* El radio cubre la fila (toque y clic llegan a él) pero no se ve: la marca "(*)" lo dibuja. */
+.radio {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mark {
+  grid-row: 1 / span 2;
+}
+
+.optionLabel {
+  color: var(--cx-white);
+  font-weight: 600;
+}
+
+.why {
+  grid-column: 2;
+  color: var(--cx-sky);
+}
+
+.option:hover {
+  background: var(--cx-prussian);
+}
+
+/* Barra de selección invertida, como en un instalador de texto. */
+.selected,
+.selected:hover {
+  background: var(--cx-sky);
+  color: var(--cx-night);
+}
+
+.selected .optionLabel,
+.selected .why {
+  color: var(--cx-night);
+}
+
+/* El radio es invisible: el foco se dibuja en la fila. */
+.option:has(.radio:focus-visible) {
+  outline: 3px solid var(--cx-focus);
+  outline-offset: 2px;
+}
+
+/* --- Revisión --- */
+
+.summary {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: 10ch minmax(0, 1fr);
+  column-gap: 1ch;
+}
+
+.summaryRow dt {
+  color: var(--cx-sky);
+}
+
+.summaryRow dd {
+  margin: 0;
+  color: var(--cx-white);
+  overflow-wrap: anywhere;
+}
+
+.summaryRow .risk {
+  color: var(--cx-lamp);
+}
+
+.riskMark {
+  color: var(--cx-lamp);
+  font-weight: 600;
+}
+
+.warning {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-lamp);
+}
+
+.warningTitle {
+  margin: 0;
+  color: var(--cx-lamp);
+  font-weight: 600;
+}
+
+.warningList {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Instalación --- */
+
+.progressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.bar {
+  overflow: hidden;
+  color: var(--cx-ok);
+  white-space: pre;
+}
+
+.percent {
+  min-inline-size: 5ch;
+  color: var(--cx-white);
+  font-weight: 600;
+}
+
+.current {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cursor {
+  display: inline-block;
+  inline-size: 1ch;
+  block-size: 1.1em;
+  margin-inline-start: 0.5ch;
+  background: var(--cx-mist);
+  vertical-align: text-bottom;
+  animation: cursor-blink 1s steps(1, end) infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.logBox {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--cx-prussian);
+  background: var(--cx-night);
+}
+
+.logTitle {
+  margin: 0 0 var(--space-1);
+  color: var(--cx-sky);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.log {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logLine {
+  overflow-wrap: anywhere;
+}
+
+.ok {
+  color: var(--cx-ok);
+  white-space: pre;
+}
+
+.run {
+  color: var(--cx-lamp);
+  white-space: pre;
+}
+
+/* --- Botones "< Siguiente >" (44 px de alto, 03) y teclas --- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+
+.button {
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cx-mist);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button::before {
+  content: '< ';
+  content: '< ' / '';
+}
+
+.button::after {
+  content: ' >';
+  content: ' >' / '';
+}
+
+.button:hover {
+  background: var(--cx-prussian);
+}
+
+.primary,
+.primary:hover {
+  background: var(--cx-lamp);
+  color: var(--cx-night);
+  font-weight: 600;
+}
+
+.primary:hover {
+  background: var(--cx-lamp-soft);
+}
+
+.keys {
+  margin: 0;
+  padding-block-start: var(--space-2);
+  border-block-start: 2px solid var(--cx-prussian);
+  color: var(--cx-sky);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
+/* Colores forzados: la barra de selección pierde su fondo; la marca "(*)" y un borde la sostienen. */
+@media (forced-colors: active) {
+  .selected {
+    outline: 2px solid Highlight;
+  }
+
+  .primary {
+    border: 2px solid ButtonText;
+  }
+}

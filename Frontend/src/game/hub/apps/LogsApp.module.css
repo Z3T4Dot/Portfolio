@@ -1,0 +1,180 @@
+/*
+ * Blueprint 09: tail de logs del sistema ficticio. El registro ocupa el alto que quede en la ventana
+ * (mínimo 10rem) y se desplaza solo; bajo 480 px la fecha se oculta y queda la hora UTC.
+ */
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.held {
+  border-color: var(--cx-lamp);
+  background: var(--cx-line-soft);
+  box-shadow: none;
+}
+
+/* Glifos de pausa (dos barras) y de reanudar (triángulo), dibujados con CSS. */
+.glyph {
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: 10px;
+  block-size: 10px;
+}
+
+.glyphPause {
+  border-inline: 3px solid currentColor;
+}
+
+.glyphPlay {
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.filter {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.filterLabel {
+  font-family: var(--font-mono);
+}
+
+.input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--cx-line);
+  border-radius: 0;
+  background: var(--cx-bg);
+  color: var(--cx-ink);
+  font: inherit;
+  font-family: var(--font-mono);
+}
+
+.input::placeholder {
+  color: var(--cx-dim);
+  opacity: 1;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stateMark {
+  inline-size: 8px;
+  block-size: 8px;
+  border: 2px solid currentColor;
+}
+
+/* En vivo: verde y cuadro lleno; en pausa: tenue y cuadro vacío. El texto dice cuál (1.4.1). */
+.stateLive {
+  color: var(--cx-ok);
+}
+
+.stateLive .stateMark {
+  background: currentColor;
+}
+
+.scroller {
+  flex: 1 1 0;
+  min-block-size: 10rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2);
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-bg);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  list-style: none;
+}
+
+/* Sangría francesa: si una línea se parte, la continuación se lee como tal. */
+.line {
+  padding-inline-start: 2ch;
+  text-indent: -2ch;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  color: var(--cx-dim);
+}
+
+.date {
+  display: none;
+}
+
+@container (min-width: 480px) {
+  .date {
+    display: inline;
+  }
+}
+
+.source {
+  font-weight: 600;
+}
+
+.level {
+  display: inline-block;
+  min-inline-size: 5ch;
+  text-indent: 0;
+}
+
+.debug .level {
+  color: var(--cx-mist);
+}
+
+.info .level {
+  color: var(--cx-ok);
+}
+
+/* WARN y ERROR: el nivel ya es texto; el color y el peso lo refuerzan (1.4.1). --cx-threat da 9:1 sobre
+   la noche. */
+.warn .level {
+  color: var(--cx-lamp);
+  font-weight: 600;
+}
+
+.error .level {
+  color: var(--cx-threat);
+  font-weight: 700;
+}
+
+/* Una línea de error se marca también con un filete a la izquierda, por si el nivel queda fuera de vista. */
+.error {
+  box-shadow: inset 2px 0 0 var(--cx-threat);
+}
+
+.empty {
+  padding: var(--space-2);
+}

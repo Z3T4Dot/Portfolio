@@ -1,0 +1,11 @@
+# Entorno de render de scripts/voice/render.py (Python 3.14 probado; ver README.md). Fuera del repo:
+# un venv aparte y los modelos de Kokoro en otra carpeta (VOICE_MODELS).
+kokoro-onnx==0.4.7
+onnxruntime==1.31.0
+espeakng-loader==0.2.4
+phonemizer-fork==3.3.1
+lameenc==1.9.0
+numpy==2.5.4
+scipy==1.18.1
+# Opcional: decodifica el MP3 de vuelta para medir pico y duración reales.
+miniaudio==1.71

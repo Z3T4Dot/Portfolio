@@ -1,0 +1,63 @@
+/*
+ * Dirección del hub de Cyber Ops (2026-10-19): el globo del PJ, en pixel art (bordes rectos, sombra
+ * escalonada, cola de dos escalones), sobre su cabeza en el cuarto 3D (--u, de HubScene). Letra chica,
+ * inclinada y suave, como un susurro. Las palabras aparecen y el globo se desvanece solo sin "reducir
+ * movimiento"; con él, la frase entera queda quieta hasta irse. Tintas --cx-*.
+ */
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: calc(160 * var(--u)) calc(47 * var(--u)) calc(84 * var(--u));
+  /* Sin esto, Chrome aplana el globo en el ancla (0 × 0) y se ve de canto: invisible. */
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  inline-size: max-content;
+  max-inline-size: calc(92 * var(--u));
+  margin: 0;
+  padding: calc(1.4 * var(--u)) calc(2.4 * var(--u));
+  border: calc(0.8 * var(--u)) solid var(--cx-mist);
+  background: color-mix(in srgb, var(--cx-night) 90%, transparent);
+  box-shadow: calc(0.8 * var(--u)) calc(0.8 * var(--u)) 0 var(--cx-night);
+  color: color-mix(in srgb, var(--cx-mist) 88%, transparent);
+  font: italic 500 calc(3.3 * var(--u)) / 1.35 var(--font-mono);
+  letter-spacing: 0.02em;
+  translate: -50% 0;
+}
+
+/* Cola escalonada hacia la cabeza. */
+.bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  inline-size: calc(2.4 * var(--u));
+  block-size: calc(1.6 * var(--u));
+  background: var(--cx-mist);
+  box-shadow: calc(-1.6 * var(--u)) calc(1.6 * var(--u)) 0 calc(-0.4 * var(--u)) var(--cx-mist);
+}
+
+.word {
+  opacity: 0;
+}
+
+.word[data-shown] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    transition: opacity 220ms ease-out;
+  }
+
+  .anchor[data-phase='fade'] .bubble {
+    opacity: 0;
+    transition: opacity 600ms ease-in;
+  }
+}

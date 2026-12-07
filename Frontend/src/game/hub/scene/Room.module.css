@@ -1,0 +1,2503 @@
+/*
+ * Dirección del hub de Cyber Ops (2026-10-19) y 09 §12.3: el cuarto 3D. Medidas en u (--u, de HubScene).
+ * Tres partes:
+ * 1. El cuarto (pared del fondo con la ventana, paredes laterales, piso y techo), planos que miran hacia
+ *    adentro y no se ven desde afuera.
+ * 2. Tintas y detalles de cada sólido (Cuboid.module.css pone las caras; aquí, --c y sus variantes), del
+ *    PJ y sus poses, y el estado del hub en data-* de .room (lámpara, sonido, instalaciones, alarma).
+ * 3. La geometría de cada sólido y grupo: GENERADA desde solids.ts (un test comprueba que coincidan).
+ * Tintas: --cx-* de tokens.css, nunca un hex. El movimiento vive en prefers-reduced-motion: no-preference
+ * (con "reducir movimiento" todo queda quieto); nada parpadea más de 3 veces por segundo (2.3.1).
+ */
+.room,
+.person,
+.smoke {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-style: preserve-3d;
+}
+
+.room {
+  pointer-events: none;
+}
+
+/* ── 1. El cuarto ───────────────────────────────────────────────────────────────────────────────── */
+.backWall,
+.leftWall,
+.rightWall,
+.frontWall,
+.floor,
+.ceiling {
+  --grid: color-mix(in srgb, var(--cx-deep) 55%, var(--cx-wall));
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  backface-visibility: hidden;
+}
+
+/* Pared del fondo (z 0), de y −30 a 146: rejilla de plano cada 16 u, brillo de los monitores y zócalo. */
+.backWall {
+  inline-size: calc(320 * var(--u));
+  block-size: calc(176 * var(--u));
+  translate: 0 calc(-30 * var(--u)) 0;
+  background-color: var(--cx-wall);
+  background-image:
+    radial-gradient(ellipse 34% 24% at 50% 61%, color-mix(in srgb, var(--cx-cobalt) 30%, transparent), transparent),
+    linear-gradient(to bottom, transparent calc(173 * var(--u)), var(--cx-prussian) 0),
+    linear-gradient(to right, var(--grid) calc(1 * var(--u)), transparent 0),
+    linear-gradient(to bottom, var(--grid) calc(1 * var(--u)), transparent 0);
+  background-size:
+    100% 100%,
+    100% 100%,
+    calc(16 * var(--u)) calc(16 * var(--u)),
+    calc(16 * var(--u)) calc(16 * var(--u));
+  background-position:
+    0 0,
+    0 0,
+    calc(8 * var(--u)) calc(6 * var(--u)),
+    calc(8 * var(--u)) calc(6 * var(--u));
+}
+
+/* Paredes laterales (x 0 y x 320), de la pared del fondo a la boca del cuarto. */
+.leftWall,
+.rightWall {
+  inline-size: calc(300 * var(--u));
+  block-size: calc(176 * var(--u));
+  background-color: var(--cx-wall);
+  background-image:
+    linear-gradient(to bottom, transparent calc(173 * var(--u)), var(--cx-prussian) 0),
+    linear-gradient(to right, var(--grid) calc(1 * var(--u)), transparent 0),
+    linear-gradient(to bottom, var(--grid) calc(1 * var(--u)), transparent 0);
+  background-size:
+    100% 100%,
+    calc(16 * var(--u)) calc(16 * var(--u)),
+    calc(16 * var(--u)) calc(16 * var(--u));
+  background-position:
+    0 0,
+    0 0,
+    0 calc(6 * var(--u));
+}
+
+.leftWall {
+  translate: 0 calc(-30 * var(--u)) calc(300 * var(--u));
+  rotate: y 90deg;
+}
+
+.rightWall {
+  translate: calc(320 * var(--u)) calc(-30 * var(--u)) 0;
+  rotate: y -90deg;
+}
+
+/* Pared de la boca (z 300), mirando al cuarto, con la puerta (marco, hoja con dos paneles y manilla)
+   cerca de la biblioteca. Sus x van al revés (está girada): la puerta queda en x 239–285 del cuarto. */
+.frontWall {
+  --panel: color-mix(in srgb, var(--cx-deep) 70%, var(--cx-night));
+  inline-size: calc(320 * var(--u));
+  block-size: calc(176 * var(--u));
+  translate: calc(320 * var(--u)) calc(-30 * var(--u)) calc(300 * var(--u));
+  rotate: y 180deg;
+  background-color: var(--cx-wall);
+  background-image:
+    radial-gradient(circle, var(--cx-steel) 0 40%, transparent 46%), linear-gradient(var(--panel), var(--panel)),
+    linear-gradient(var(--panel), var(--panel)), linear-gradient(var(--cx-deep), var(--cx-deep)),
+    linear-gradient(var(--cx-prussian), var(--cx-prussian)),
+    linear-gradient(to bottom, transparent calc(173 * var(--u)), var(--cx-prussian) 0),
+    linear-gradient(to right, var(--grid) calc(1 * var(--u)), transparent 0),
+    linear-gradient(to bottom, var(--grid) calc(1 * var(--u)), transparent 0);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+  background-size:
+    calc(4 * var(--u)) calc(4 * var(--u)),
+    calc(30 * var(--u)) calc(42 * var(--u)),
+    calc(30 * var(--u)) calc(48 * var(--u)),
+    calc(40 * var(--u)) calc(113 * var(--u)),
+    calc(46 * var(--u)) calc(116 * var(--u)),
+    100% 100%,
+    calc(16 * var(--u)) calc(16 * var(--u)),
+    calc(16 * var(--u)) calc(16 * var(--u));
+  background-position:
+    calc(70 * var(--u)) calc(116 * var(--u)),
+    calc(43 * var(--u)) calc(69 * var(--u)),
+    calc(43 * var(--u)) calc(119 * var(--u)),
+    calc(38 * var(--u)) calc(63 * var(--u)),
+    calc(35 * var(--u)) calc(60 * var(--u)),
+    0 0,
+    0 0,
+    0 calc(6 * var(--u));
+}
+
+/* Piso (y 146): tablas a lo ancho cada 26 u, con juntas cada 48 u. */
+.floor {
+  inline-size: calc(320 * var(--u));
+  block-size: calc(300 * var(--u));
+  translate: 0 calc(146 * var(--u)) 0;
+  rotate: x 90deg;
+  background-color: var(--cx-night);
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 calc(24 * var(--u)), var(--cx-wall) 0 calc(26 * var(--u))),
+    repeating-linear-gradient(to right, transparent 0 calc(46 * var(--u)), var(--cx-wall) 0 calc(48 * var(--u)));
+}
+
+.ceiling {
+  inline-size: calc(320 * var(--u));
+  block-size: calc(300 * var(--u));
+  translate: 0 calc(-30 * var(--u)) calc(300 * var(--u));
+  rotate: x -90deg;
+  background: linear-gradient(to bottom, var(--cx-night), var(--cx-wall));
+}
+
+.windowView {
+  position: absolute;
+  top: calc(46 * var(--u));
+  left: calc(12 * var(--u));
+  display: block;
+  inline-size: calc(88 * var(--u));
+  block-size: calc(70 * var(--u));
+}
+
+/* Halo de la lámpara en la pared, detrás de ella. */
+.halo {
+  position: absolute;
+  top: calc(76 * var(--u));
+  left: calc(56 * var(--u));
+  inline-size: calc(70 * var(--u));
+  block-size: calc(70 * var(--u));
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cx-lamp-soft) 22%, transparent), transparent);
+}
+
+/* Alfombra bajo la silla y el cable del PC al rack (en el plano del piso: x, z). */
+.rug,
+.floorCable {
+  position: absolute;
+}
+
+.rug {
+  top: calc(44 * var(--u));
+  left: calc(112 * var(--u));
+  inline-size: calc(96 * var(--u));
+  block-size: calc(66 * var(--u));
+  border: calc(2 * var(--u)) solid var(--cx-prussian);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--cx-deep) 0 calc(10 * var(--u)),
+    color-mix(in srgb, var(--cx-prussian) 60%, var(--cx-deep)) 0 calc(12 * var(--u))
+  );
+}
+
+.floorCable {
+  top: calc(41 * var(--u));
+  left: calc(262 * var(--u));
+  inline-size: calc(8 * var(--u));
+  block-size: calc(1.6 * var(--u));
+  background: var(--cx-cobalt);
+}
+
+/* Tintas de la vista por la ventana (SVG). */
+.inkNight {
+  fill: var(--cx-night);
+}
+.inkWall {
+  fill: var(--cx-wall);
+}
+.inkDeep {
+  fill: var(--cx-deep);
+}
+.inkPrussian {
+  fill: var(--cx-prussian);
+}
+.inkCobalt {
+  fill: var(--cx-cobalt);
+}
+.inkSky {
+  fill: var(--cx-sky);
+}
+.inkMist {
+  fill: var(--cx-mist);
+}
+.inkWhite {
+  fill: var(--cx-white);
+}
+.inkLamp {
+  fill: var(--cx-lamp);
+}
+.inkLampSoft {
+  fill: var(--cx-lamp-soft);
+}
+.inkOk {
+  fill: var(--cx-ok);
+}
+.inkThreat {
+  fill: var(--cx-threat);
+}
+
+/* ── 2. Tintas y detalles ───────────────────────────────────────────────────────────────────────── */
+
+/* Pared izquierda: el tablero con las nueve notas (su cara al cuarto es la derecha). */
+[data-solid='board'] {
+  --c: var(--cx-deep);
+  --c-right: var(--cx-prussian);
+  --c-front: var(--cx-cobalt);
+}
+
+[data-solid='board'] > [data-face='right'] {
+  box-shadow:
+    inset 0 0 0 calc(1.5 * var(--u)) var(--cx-cobalt),
+    inset 0 calc(7 * var(--u)) 0 calc(1.5 * var(--u)) var(--cx-deep);
+}
+
+.notes {
+  position: absolute;
+  inset: calc(10 * var(--u)) calc(29 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: calc(3.5 * var(--u)) calc(4 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  position: relative;
+  display: grid;
+  place-items: center start;
+  padding-inline-start: calc(2.4 * var(--u));
+  background: var(--cx-mist);
+  box-shadow: calc(0.8 * var(--u)) calc(0.8 * var(--u)) 0 var(--cx-night);
+  color: var(--cx-prussian);
+  font: 700 calc(6 * var(--u)) / 1 var(--font-mono);
+}
+
+/* Chinche de cada nota. */
+.note::before {
+  content: '';
+  position: absolute;
+  top: calc(-1.2 * var(--u));
+  left: 50%;
+  inline-size: calc(2.2 * var(--u));
+  block-size: calc(2.2 * var(--u));
+  border-radius: 50%;
+  background: var(--cx-threat);
+}
+
+.note:nth-child(3n + 2)::before {
+  background: var(--cx-lamp);
+}
+
+.note:nth-child(3n)::before {
+  background: var(--cx-ok);
+}
+
+/* Terminada: una marca verde. */
+.note[data-done]::after {
+  content: '';
+  position: absolute;
+  top: 18%;
+  right: 16%;
+  inline-size: calc(3 * var(--u));
+  block-size: calc(6 * var(--u));
+  border: solid var(--cx-ok);
+  border-width: 0 calc(1.4 * var(--u)) calc(1.4 * var(--u)) 0;
+  rotate: 45deg;
+}
+
+/* Estado de cada misión en su nota: verde terminada, amarillo empezada, rojo sin terminar (próximamente,
+   rojo apagado). En la vista del tablero va también en texto. */
+.note[data-status='done'] {
+  background: color-mix(in srgb, var(--cx-ok) 55%, var(--cx-mist));
+}
+
+.note[data-status='started'] {
+  background: var(--cx-lamp-soft);
+}
+
+.note[data-status='todo'] {
+  background: color-mix(in srgb, var(--cx-threat) 70%, var(--cx-mist));
+}
+
+.note[data-status='soon'] {
+  background: color-mix(in srgb, var(--cx-threat) 35%, var(--cx-mist));
+}
+
+.note[data-done]::after {
+  border-color: var(--cx-night);
+}
+
+/* La nota amarilla del wifi, pegada torcida al lado de las misiones. */
+.wifiNote {
+  position: absolute;
+  top: calc(16 * var(--u));
+  right: calc(4 * var(--u));
+  inline-size: calc(21 * var(--u));
+  padding: calc(1.4 * var(--u));
+  background: var(--cx-lamp-soft);
+  box-shadow: calc(0.8 * var(--u)) calc(0.8 * var(--u)) 0 var(--cx-night);
+  color: var(--cx-night);
+  font: 700 calc(2.4 * var(--u)) / 1.3 var(--font-mono);
+  overflow-wrap: anywhere;
+  rotate: 4deg;
+}
+
+/* Pared del fondo: alféizar, planta, reloj y marcador. */
+[data-solid='sill'] {
+  --c: var(--cx-cobalt);
+}
+[data-solid='pot'] {
+  --c: var(--cx-skin-shade);
+}
+[data-solid='plant'] {
+  --c: color-mix(in srgb, var(--cx-ok) 70%, var(--cx-night));
+}
+:is([data-solid='clock'], [data-solid='points']) {
+  --c: var(--cx-case-2);
+  --c-front: var(--cx-night);
+}
+
+.clock,
+.points {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 calc(7 * var(--u)) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+/* Horas, dos puntos y minutos en una sola fila (la rejilla los apilaría). */
+.clock {
+  grid-auto-flow: column;
+  place-content: center;
+  color: var(--cx-threat);
+}
+
+.points {
+  color: var(--cx-lamp-soft);
+  font-size: calc(4.6 * var(--u));
+}
+
+/* Luz de la baliza (sobre el rack) que barre la pared del fondo con el servidor caído. */
+.sweep {
+  position: absolute;
+  top: calc(2 * var(--u));
+  left: calc(250 * var(--u));
+  display: none;
+  inline-size: calc(80 * var(--u));
+  block-size: calc(80 * var(--u));
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cx-alarm) 26%, transparent), transparent);
+}
+
+.room[data-alarm] .sweep {
+  display: block;
+}
+
+/* Escritorio: tablero con la luz de la lámpara y de los monitores, cajonera con tiradores. */
+:is([data-solid='desk-top'], [data-solid='desk-leg'], [data-solid='desk-drawers']) {
+  --c: var(--cx-deep);
+}
+
+[data-solid='desk-top'] {
+  --c-top:
+    radial-gradient(ellipse 30% 45% at 50% 30%, color-mix(in srgb, var(--cx-cobalt) 30%, transparent), transparent),
+    var(--cx-prussian);
+}
+
+.room[data-lamp='on'] [data-solid='desk-top'] {
+  --c-top:
+    radial-gradient(ellipse 12% 50% at 4% 52%, color-mix(in srgb, var(--cx-lamp-soft) 55%, transparent), transparent),
+    radial-gradient(ellipse 30% 45% at 50% 30%, color-mix(in srgb, var(--cx-cobalt) 30%, transparent), transparent),
+    var(--cx-prussian);
+}
+
+[data-solid='desk-drawers'] {
+  --c-front:
+    linear-gradient(var(--cx-cobalt), var(--cx-cobalt)) 50% 18% / 30% calc(1 * var(--u)) no-repeat,
+    linear-gradient(var(--cx-cobalt), var(--cx-cobalt)) 50% 52% / 30% calc(1 * var(--u)) no-repeat,
+    linear-gradient(var(--cx-cobalt), var(--cx-cobalt)) 50% 86% / 30% calc(1 * var(--u)) no-repeat,
+    repeating-linear-gradient(to bottom, var(--cx-deep) 0 calc(12 * var(--u)), var(--cx-wall) 0 calc(12.6 * var(--u)));
+}
+
+:is([data-solid='keyboard'], [data-solid='mouse']) {
+  --c: var(--cx-case-2);
+}
+
+[data-solid='keyboard'] {
+  --c-top:
+    repeating-linear-gradient(to right, transparent 0 calc(2.6 * var(--u)), var(--cx-case) 0 calc(3 * var(--u))),
+    repeating-linear-gradient(to bottom, transparent 0 calc(2.4 * var(--u)), var(--cx-case) 0 calc(2.75 * var(--u))),
+    var(--cx-case-3);
+}
+
+:is([data-solid='mug'], [data-solid='mug-handle']) {
+  --c: var(--cx-cobalt);
+}
+
+[data-solid='mug'] {
+  --c-top: radial-gradient(closest-side, var(--cx-hair) 70%, var(--cx-cobalt) 72%);
+}
+
+.steam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: calc(1 * var(--u));
+  block-size: calc(8 * var(--u));
+  translate: calc(225 * var(--u)) calc(86 * var(--u)) calc(35.5 * var(--u));
+  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--cx-mist) 50%, transparent), transparent);
+}
+
+/* Lámpara: brazo y pie oscuros, pantalla ámbar con la boca encendida. */
+:is([data-solid='lamp-base'], [data-solid='lamp-post'], [data-solid='lamp-arm']) {
+  --c: var(--cx-prussian);
+}
+
+[data-solid='lamp-shade'] {
+  --c: var(--cx-lamp);
+  --c-bottom: var(--cx-lamp-soft);
+}
+
+.room[data-lamp='off'] [data-solid='lamp-shade'] {
+  --c: color-mix(in srgb, var(--cx-lamp) 45%, var(--cx-night));
+  --c-bottom: var(--cx-deep);
+}
+
+.room[data-lamp='off'] .halo {
+  visibility: hidden;
+}
+
+/* Monitores: negros, con la pantalla al frente (Screens); los de los lados, girados hacia adentro. */
+:is([data-solid='mon-body'], [data-solid='mon-neck'], [data-solid='mon-base']) {
+  --c: var(--cx-case-2);
+}
+
+[data-solid='mon-body'] {
+  --c-front: var(--cx-case);
+}
+
+[data-group='mon-l'] {
+  rotate: y 20deg;
+}
+
+[data-group='mon-r'] {
+  rotate: y -20deg;
+}
+
+/* Torre negra tipo pecera, sin RGB: vidrio al frente (sobre la cámara principal) y a la izquierda, marco
+   negro, y adentro placa, GPU, disipador, ventiladores y una luz blanca neutra. */
+[data-solid='case'] {
+  --c: var(--cx-case);
+  --glass: color-mix(in srgb, var(--cx-glass) 12%, transparent);
+  --c-top: repeating-linear-gradient(
+    to right,
+    var(--cx-case-2) 0 calc(1.4 * var(--u)),
+    var(--cx-case) 0 calc(2 * var(--u))
+  );
+  --c-back:
+    radial-gradient(circle at 30% 22%, var(--cx-case-3) 0 18%, var(--cx-case) 19% 26%, transparent 27%),
+    var(--cx-case-2);
+  --c-bottom: var(--cx-case-3);
+}
+
+[data-solid='case'] > [data-face='front'] {
+  background: linear-gradient(to right, var(--glass) 0 65%, var(--cx-case) 65%);
+  box-shadow:
+    inset 0 0 0 calc(1.2 * var(--u)) var(--cx-case),
+    inset 0 0 0 calc(1.6 * var(--u)) var(--cx-case-3);
+}
+
+[data-solid='case'] > [data-face='left'] {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--cx-white) 9%, transparent), transparent 45%), var(--glass);
+  box-shadow:
+    inset 0 0 0 calc(1.2 * var(--u)) var(--cx-case),
+    inset 0 0 0 calc(1.6 * var(--u)) var(--cx-case-3);
+}
+
+/* La pared del fondo y el piso de la caja se ven desde adentro, a través del vidrio. */
+[data-solid='case'] > :is([data-face='back'], [data-face='bottom']) {
+  backface-visibility: visible;
+}
+
+[data-solid='tray'] {
+  --c: var(--cx-case-3);
+  --c-left:
+    linear-gradient(var(--cx-steel), var(--cx-steel)) 62% 12% / 6% 34% no-repeat,
+    linear-gradient(var(--cx-steel), var(--cx-steel)) 72% 12% / 6% 34% no-repeat,
+    linear-gradient(var(--cx-case), var(--cx-case)) 20% 70% / 70% calc(1 * var(--u)) no-repeat,
+    linear-gradient(var(--cx-case), var(--cx-case)) 20% 82% / 70% calc(1 * var(--u)) no-repeat, var(--cx-case-3);
+}
+
+[data-solid='gpu'] {
+  --c: var(--cx-case-2);
+  --c-left: linear-gradient(to bottom, transparent 40%, var(--cx-steel) 40% 55%, transparent 55%), var(--cx-case-2);
+  --c-bottom:
+    radial-gradient(circle at 50% 28%, var(--cx-case-3) 0 22%, var(--cx-case) 23% 34%, transparent 35%),
+    radial-gradient(circle at 50% 72%, var(--cx-case-3) 0 22%, var(--cx-case) 23% 34%, transparent 35%),
+    var(--cx-case-2);
+}
+
+[data-solid='cooler'] {
+  --c: var(--cx-steel);
+  --c-top: repeating-linear-gradient(
+    to right,
+    var(--cx-steel) 0 calc(0.8 * var(--u)),
+    var(--cx-case-3) 0 calc(1.3 * var(--u))
+  );
+  --c-left: radial-gradient(circle, var(--cx-case-3) 0 18%, var(--cx-case) 19% 44%, transparent 45%), var(--cx-case-2);
+}
+
+[data-solid='fans'] {
+  --c-top:
+    radial-gradient(circle at 50% 25%, var(--cx-case-3) 0 10%, var(--cx-case) 11% 22%, transparent 23%),
+    radial-gradient(circle at 50% 75%, var(--cx-case-3) 0 10%, var(--cx-case) 11% 22%, transparent 23%),
+    var(--cx-case-2);
+}
+
+[data-solid='light'] > [data-face='bottom'] {
+  background: color-mix(in srgb, var(--cx-white) 85%, transparent);
+  box-shadow: 0 0 calc(3 * var(--u)) calc(1 * var(--u)) color-mix(in srgb, var(--cx-white) 35%, transparent);
+}
+
+/* Estación de sonido: mueble, dos parlantes y la mezcladora con su LED (verde con sonido). */
+[data-solid='sound-cab'] {
+  --c: var(--cx-deep);
+  --c-front:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 0.3 * var(--u)),
+      var(--cx-wall) 0 calc(50% + 0.3 * var(--u)),
+      transparent 0
+    ),
+    var(--cx-deep);
+}
+
+:is([data-solid='spk-l'], [data-solid='spk-r'], [data-solid='mixer']) {
+  --c: var(--cx-case-2);
+}
+
+[data-solid='mixer'] {
+  --c-top:
+    radial-gradient(circle, var(--cx-steel) 0 30%, transparent 34%) 0 0 / calc(3 * var(--u)) calc(3 * var(--u)),
+    var(--cx-case-2);
+}
+
+.tweeter,
+.woofer {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  translate: -50% 0;
+}
+
+.tweeter {
+  top: calc(2.5 * var(--u));
+  inline-size: calc(4 * var(--u));
+  block-size: calc(4 * var(--u));
+  background: radial-gradient(circle, var(--cx-steel) 0 25%, var(--cx-case) 30% 100%);
+}
+
+.woofer {
+  top: calc(9 * var(--u));
+  inline-size: calc(9 * var(--u));
+  block-size: calc(9 * var(--u));
+  background: radial-gradient(
+    circle,
+    var(--cx-case-3) 0 18%,
+    var(--cx-case) 20% 62%,
+    var(--cx-case-3) 64% 72%,
+    var(--cx-case) 74%
+  );
+}
+
+.led {
+  position: absolute;
+  top: 20%;
+  right: 12%;
+  inline-size: calc(1.6 * var(--u));
+  block-size: calc(1.6 * var(--u));
+  border-radius: 50%;
+  background: var(--cx-case-3);
+}
+
+.room[data-sound='on'] .led {
+  background: var(--cx-ok);
+  box-shadow: 0 0 calc(1.2 * var(--u)) var(--cx-ok);
+}
+
+/* El PJ: pantalón, zapatillas, sudadera con capucha, piel, pelo y audífonos. */
+:is([data-solid='thigh-l'], [data-solid='thigh-r'], [data-solid='shin-l'], [data-solid='shin-r']) {
+  --c: var(--cx-prussian);
+}
+
+:is([data-solid='shoe-l'], [data-solid='shoe-r']) {
+  --c: var(--cx-mist);
+  --c-top: var(--cx-white);
+}
+
+:is([data-solid='torso'], [data-solid='upper'], [data-solid='fore']) {
+  --c: var(--cx-cobalt);
+}
+
+[data-solid='hood'] {
+  --c: color-mix(in srgb, var(--cx-cobalt) 78%, var(--cx-night));
+}
+
+:is([data-solid='neck'], [data-solid='hand']) {
+  --c: var(--cx-skin);
+}
+
+/* Cabeza: de espaldas se ve el pelo; a los lados, el pelo atrás y arriba y la piel hacia la cara. */
+[data-solid='head'] {
+  --c: var(--cx-skin);
+  --c-front: var(--cx-hair);
+  --c-top: var(--cx-hair);
+  --c-left:
+    linear-gradient(to right, transparent 45%, var(--cx-hair) 45%),
+    linear-gradient(to bottom, var(--cx-hair) 30%, var(--cx-skin-shade) 30%);
+  --c-right:
+    linear-gradient(to left, transparent 45%, var(--cx-hair) 45%),
+    linear-gradient(to bottom, var(--cx-hair) 30%, var(--cx-skin-shade) 30%);
+}
+
+:is([data-solid='band'], [data-solid='cup-l'], [data-solid='cup-r']) {
+  --c: var(--cx-case-2);
+}
+
+:is([data-solid='cup-l'], [data-solid='cup-r']) {
+  --c-left: radial-gradient(circle, var(--cx-case-3) 0 40%, var(--cx-case-2) 42%);
+  --c-right: radial-gradient(circle, var(--cx-case-3) 0 40%, var(--cx-case-2) 42%);
+}
+
+/* El tronco del PJ respira y se echa atrás desde la cadera. */
+.room [data-group='upper'] {
+  transform-origin: calc(160 * var(--u)) calc(108 * var(--u)) calc(71 * var(--u));
+}
+
+/* Poses: teclea (antebrazos hacia el teclado) o, con el servidor caído, las manos a la cabeza: codos
+   afuera y cada mano contra su audífono, sin atravesar la cabeza (un test hace la cuenta). */
+[data-group='elbow'] {
+  rotate: x -90deg;
+}
+
+.room[data-pose='panic'] [data-group='shoulder-l'] {
+  rotate: z 103deg;
+}
+
+.room[data-pose='panic'] [data-group='shoulder-l'] [data-group='elbow'] {
+  rotate: z 121deg;
+}
+
+.room[data-pose='panic'] [data-group='shoulder-r'] {
+  rotate: z -103deg;
+}
+
+.room[data-pose='panic'] [data-group='shoulder-r'] [data-group='elbow'] {
+  rotate: z -121deg;
+}
+
+/* Silla negra de oficina. */
+:is([data-solid='seat'], [data-solid='backrest']) {
+  --c: var(--cx-case-2);
+}
+
+[data-solid='backrest'] {
+  --c-front: linear-gradient(to bottom, var(--cx-case-3), var(--cx-case-2));
+}
+
+:is([data-solid='post'], [data-solid='base-x'], [data-solid='base-z']) {
+  --c: var(--cx-case-3);
+}
+
+/* Rack de 42U (126 u: 3 u por U), negro, frente abierto. De arriba abajo: tapa, patch panel de 24 puertos
+   (sin luces), organizador con lazos de cable, switch de 24 puertos (un LED de enlace junto a cada puerto),
+   paneles ciegos, dos servidores de 1U (LED de encendido), el hueco de srv-01 (2U, sobresale), más paneles
+   ciegos, el UPS de 2U (pantalla y LED) y el zócalo. Rieles con las U marcadas. Los costados, lisos con
+   rejilla: ninguna luz fuera de los equipos. */
+[data-solid='rack'] {
+  --c: var(--cx-case);
+  --groove: color-mix(in srgb, var(--cx-night) 55%, var(--cx-case-2));
+  --c-left:
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(5 * var(--u)),
+        color-mix(in srgb, var(--cx-night) 60%, transparent) 0 calc(5.6 * var(--u))
+      )
+      50% 50% / 70% 80% no-repeat,
+    var(--cx-case);
+  --c-front:
+    repeating-linear-gradient(to bottom, transparent 0 calc(2.6 * var(--u)), var(--cx-steel) 0 calc(3 * var(--u)))
+      calc(0.7 * var(--u)) 0 / calc(0.6 * var(--u)) 100% no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 calc(2.6 * var(--u)), var(--cx-steel) 0 calc(3 * var(--u)))
+      calc(46.7 * var(--u)) 0 / calc(0.6 * var(--u)) 100% no-repeat,
+    repeating-linear-gradient(to right, var(--cx-night) 0 calc(1.1 * var(--u)), transparent 0 calc(1.6 * var(--u)))
+      calc(6 * var(--u)) calc(4 * var(--u)) / calc(38.4 * var(--u)) calc(1 * var(--u)) no-repeat,
+    repeating-linear-gradient(to right, var(--cx-night) 0 calc(1.1 * var(--u)), transparent 0 calc(1.6 * var(--u)))
+      calc(6 * var(--u)) calc(10.6 * var(--u)) / calc(38.4 * var(--u)) calc(1 * var(--u)) no-repeat,
+    repeating-linear-gradient(to right, var(--cx-case) 0 calc(3.4 * var(--u)), transparent 0 calc(4 * var(--u)))
+      calc(5 * var(--u)) calc(45.7 * var(--u)) / calc(28 * var(--u)) calc(1.6 * var(--u)) no-repeat,
+    repeating-linear-gradient(to right, var(--cx-case) 0 calc(3.4 * var(--u)), transparent 0 calc(4 * var(--u)))
+      calc(5 * var(--u)) calc(48.7 * var(--u)) / calc(28 * var(--u)) calc(1.6 * var(--u)) no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 calc(2.8 * var(--u)), var(--groove) 0 calc(3 * var(--u))) 0
+      calc(12 * var(--u)) / 100% calc(33 * var(--u)) no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 calc(2.8 * var(--u)), var(--groove) 0 calc(3 * var(--u))) 0
+      calc(60 * var(--u)) / 100% calc(48 * var(--u)) no-repeat,
+    repeating-linear-gradient(to right, transparent 0 calc(1.4 * var(--u)), var(--cx-night) 0 calc(2 * var(--u)))
+      calc(4 * var(--u)) calc(116 * var(--u)) / calc(40 * var(--u)) calc(8 * var(--u)) no-repeat,
+    linear-gradient(
+      to bottom,
+      var(--cx-case-2) 0 calc(3 * var(--u)),
+      var(--cx-case-3) 0 calc(6 * var(--u)),
+      var(--cx-case) 0 calc(9 * var(--u)),
+      var(--cx-case-3) 0 calc(12 * var(--u)),
+      var(--cx-case-2) 0 calc(45 * var(--u)),
+      var(--cx-case-3) 0 calc(48 * var(--u)),
+      var(--cx-case-3) 0 calc(51 * var(--u)),
+      var(--cx-case-2) 0 calc(54 * var(--u)),
+      var(--cx-case) 0 calc(60 * var(--u)),
+      var(--cx-case-2) 0 calc(108 * var(--u)),
+      var(--cx-case-3) 0 calc(114 * var(--u)),
+      var(--cx-case) 0
+    );
+}
+
+[data-solid='rack'] > [data-face='front'] {
+  box-shadow:
+    inset calc(2 * var(--u)) 0 0 var(--cx-case-3),
+    inset calc(-2 * var(--u)) 0 0 var(--cx-case-3),
+    inset 0 calc(-0.3 * var(--u)) 0 calc(-0.15 * var(--u)) var(--cx-night);
+}
+
+/* Lazos de los cables del patch panel al switch. */
+.loops {
+  position: absolute;
+  top: calc(5.4 * var(--u));
+  left: calc(6.2 * var(--u));
+  inline-size: calc(38.4 * var(--u));
+  block-size: calc(5 * var(--u));
+  background:
+    radial-gradient(ellipse at 50% 0, transparent 46%, var(--cx-cobalt) 48% 60%, transparent 62%) 0 0 /
+      calc(3.2 * var(--u)) 100% repeat-x,
+    radial-gradient(ellipse at 50% 0, transparent 46%, var(--cx-sky) 48% 60%, transparent 62%) calc(1.6 * var(--u))
+      calc(0.6 * var(--u)) / calc(6.4 * var(--u)) 80% repeat-x;
+}
+
+/* LEDs: apagados por defecto; cada uno se enciende según el estado de su equipo. */
+.switchLeds,
+.serverLeds,
+.driveLeds {
+  --led: var(--cx-case-3);
+  position: absolute;
+}
+
+/* Un LED de enlace sobre cada puerto del switch: verdes con la red arriba. */
+.switchLeds {
+  top: calc(9.5 * var(--u));
+  left: calc(6 * var(--u));
+  inline-size: calc(38.4 * var(--u));
+  block-size: calc(0.8 * var(--u));
+  background: radial-gradient(circle, var(--led) 0 38%, transparent 46%) 0 0 / calc(1.6 * var(--u)) 100% repeat-x;
+}
+
+.room[data-net='up'] .switchLeds {
+  --led: var(--cx-ok);
+}
+
+/* Encendido de los dos servidores de 1U (siempre en pie). */
+.serverLeds {
+  --led: var(--cx-ok);
+  top: calc(45 * var(--u));
+  left: calc(42 * var(--u));
+  inline-size: calc(1.2 * var(--u));
+  block-size: calc(6 * var(--u));
+  background: radial-gradient(circle, var(--led) 0 38%, transparent 46%) 0 0 / 100% calc(3 * var(--u)) repeat-y;
+}
+
+/* UPS de 2U: pantalla con la carga y su LED. */
+.ups {
+  position: absolute;
+  top: calc(108.8 * var(--u));
+  left: calc(6 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--u));
+  inline-size: calc(36 * var(--u));
+  block-size: calc(4.4 * var(--u));
+}
+
+.upsLcd {
+  padding: 0 calc(0.8 * var(--u));
+  background: color-mix(in srgb, var(--cx-ok) 18%, var(--cx-night));
+  color: var(--cx-ok);
+  font: 600 calc(2.2 * var(--u)) / 1.6 var(--font-mono);
+}
+
+.upsLed {
+  inline-size: calc(1.1 * var(--u));
+  block-size: calc(1.1 * var(--u));
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--cx-ok);
+}
+
+/* srv-01 (2U): bisel con ocho bahías de disco (cada una con su LED de actividad), botón de encendido y
+   LED de salud. Sin sistema: encendido, discos quietos, salud apagada. Instalando: discos activos. En
+   vivo: salud verde, ámbar o roja; caído, sin actividad de disco. */
+[data-solid='server'] {
+  --c: var(--cx-case-2);
+  --c-front: var(--cx-case-3);
+}
+
+.bays {
+  position: absolute;
+  top: calc(0.8 * var(--u));
+  left: calc(2 * var(--u));
+  inline-size: calc(28 * var(--u));
+  block-size: calc(4.4 * var(--u));
+  background: repeating-linear-gradient(
+    to right,
+    var(--cx-case) 0 calc(3.2 * var(--u)),
+    var(--cx-case-3) 0 calc(3.5 * var(--u))
+  );
+}
+
+.driveLeds {
+  top: calc(4.1 * var(--u));
+  left: calc(2 * var(--u));
+  inline-size: calc(28 * var(--u));
+  block-size: calc(0.8 * var(--u));
+  background: radial-gradient(circle, var(--led) 0 38%, transparent 46%) calc(2.4 * var(--u)) 0 / calc(3.5 * var(--u))
+    100% repeat-x;
+}
+
+.room:is([data-setup='installing'], [data-setup='ready']) .driveLeds {
+  --led: var(--cx-ok);
+}
+
+.room[data-alarm] .driveLeds {
+  --led: var(--cx-case-3);
+}
+
+.powerLed,
+.healthLed {
+  position: absolute;
+  top: calc(2.4 * var(--u));
+  inline-size: calc(1.3 * var(--u));
+  block-size: calc(1.3 * var(--u));
+  border-radius: 50%;
+}
+
+.powerLed {
+  right: calc(7 * var(--u));
+  background: var(--cx-sky);
+}
+
+.healthLed {
+  right: calc(4 * var(--u));
+  background: var(--cx-case);
+}
+
+.room[data-setup='ready'] .healthLed {
+  background: var(--cx-ok);
+}
+
+.room[data-setup='ready'][data-server='degraded'] .healthLed {
+  background: var(--cx-lamp);
+}
+
+.room[data-alarm] .healthLed {
+  background: var(--cx-threat);
+}
+
+[data-solid='cable'] {
+  --c: var(--cx-cobalt);
+}
+
+[data-solid='cart-top'] {
+  --c: var(--cx-case-3);
+}
+
+[data-solid^='cart-leg'] {
+  --c: var(--cx-steel);
+}
+
+/* Baliza de alarma sobre el rack: zócalo negro y una lente con domo, estrías verticales y un brillo.
+   Apagada, la lente es un rojo opaco; con srv-01 caído se enciende, brilla y una franja de luz la recorre
+   como si girara. */
+[data-solid='beacon-base'] {
+  --c: var(--cx-case-2);
+  --c-front: linear-gradient(to bottom, var(--cx-case-3) 0 calc(1 * var(--u)), var(--cx-case-2) 0);
+}
+
+:is([data-solid='beacon-lens'], [data-solid='beacon-dome']) {
+  --lens: var(--cx-alarm-off);
+  --ribs:
+    linear-gradient(
+      to right,
+      transparent 18%,
+      color-mix(in srgb, var(--cx-white) 16%, transparent) 18% 30%,
+      transparent 30%
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(1.5 * var(--u)),
+      color-mix(in srgb, var(--cx-night) 28%, transparent) 0 calc(1.8 * var(--u))
+    );
+  --c-front: var(--ribs), var(--lens);
+  --c-side: var(--ribs), color-mix(in srgb, var(--lens) 78%, var(--cx-night));
+}
+
+.room[data-alarm] :is([data-solid='beacon-lens'], [data-solid='beacon-dome']) {
+  --lens: var(--cx-alarm);
+}
+
+.room[data-alarm] :is([data-solid='beacon-lens'], [data-solid='beacon-dome']) > [data-face] {
+  box-shadow: 0 0 calc(4 * var(--u)) calc(1 * var(--u)) color-mix(in srgb, var(--cx-alarm) 55%, transparent);
+}
+
+:is([data-solid='laptop'], [data-solid='lid']) {
+  --c: var(--cx-case-3);
+}
+
+[data-solid='laptop'] {
+  --c-top: linear-gradient(var(--cx-case-2), var(--cx-case-2)) 50% 30% / 84% 50% no-repeat, var(--cx-case-3);
+}
+
+[data-solid='lid'] {
+  --c-front: var(--cx-case);
+}
+
+[data-group='lid'] {
+  rotate: x 12deg;
+}
+
+/* Humo del rack con el servidor caído. */
+/* Sale de atrás del rack, detrás de la baliza. */
+.smoke {
+  translate: calc(300 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
+}
+
+.smoke > i {
+  position: absolute;
+  inline-size: calc(9 * var(--u));
+  block-size: calc(7 * var(--u));
+  border-radius: 45%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cx-mist) 75%, transparent), transparent);
+  opacity: 0.7;
+}
+
+.smoke > i:nth-child(1) {
+  left: calc(-10 * var(--u));
+}
+
+.smoke > i:nth-child(2) {
+  top: calc(-5 * var(--u));
+}
+
+.smoke > i:nth-child(3) {
+  top: calc(-1 * var(--u));
+  left: calc(8 * var(--u));
+}
+
+/* ── Dormitorio y estudio ───────────────────────────────────────────────────────────────────────── */
+
+/* Madera oscura de la cama, la mesa de noche y la biblioteca. */
+:is(
+  [data-solid='bed-head'],
+  [data-solid='bed-frame'],
+  [data-solid='nightstand'],
+  [data-solid='shelf-back'],
+  [data-solid='shelf-side-a'],
+  [data-solid='shelf-side-b'],
+  [data-solid='shelf-0'],
+  [data-solid='shelf-1'],
+  [data-solid='shelf-2'],
+  [data-solid='shelf-3'],
+  [data-solid='shelf-4']
+) {
+  --c: color-mix(in srgb, var(--cx-skin-shade) 45%, var(--cx-night));
+}
+
+[data-solid='shelf-back'] {
+  --c: color-mix(in srgb, var(--cx-skin-shade) 30%, var(--cx-night));
+}
+
+/* Cama: sábana clara (no blanca pura: en primer plano encandilaba), almohada y edredón a rayas que tapa el
+   colchón desde la almohada, con el doblez de la sábana arriba, y cae por el costado y los pies. */
+[data-solid='mattress'] {
+  --c: color-mix(in srgb, var(--cx-mist) 70%, var(--cx-deep));
+  --c-top: color-mix(in srgb, var(--cx-mist) 86%, var(--cx-deep));
+}
+
+[data-solid='pillow'] {
+  --c: color-mix(in srgb, var(--cx-mist) 80%, var(--cx-white));
+}
+
+[data-solid='blanket'] {
+  --c: var(--cx-prussian);
+  --sheet: color-mix(in srgb, var(--cx-mist) 82%, var(--cx-deep));
+  --c-top:
+    linear-gradient(to bottom, var(--sheet) 0 calc(4 * var(--u)), var(--cx-deep) 0 calc(4.6 * var(--u)), transparent 0),
+    repeating-linear-gradient(to right, var(--cx-prussian) 0 calc(8 * var(--u)), var(--cx-cobalt) 0 calc(10 * var(--u)));
+  --c-back: var(--sheet);
+}
+
+[data-solid='night-lamp'] {
+  --c: var(--cx-lamp-soft);
+  --c-top: var(--cx-lamp);
+}
+
+[data-solid='book'] {
+  --c: var(--cx-threat);
+  --c-top: var(--cx-mist);
+}
+
+/* Libros técnicos: lomos de colores (los rótulos son genéricos: sin títulos ni marcas reales), tapas un
+   poco más oscuras y el canto de las hojas, crema y no blanco (de lejos, un canto blanco se leía como una
+   raya suelta). */
+[data-solid^='book-'] {
+  --c: var(--cx-cobalt);
+  --c-left: var(--c);
+  --c-front: color-mix(in srgb, var(--c) 72%, var(--cx-night));
+  --c-back: color-mix(in srgb, var(--c) 72%, var(--cx-night));
+  --c-top: color-mix(in srgb, var(--cx-lamp-soft) 35%, var(--cx-mist));
+}
+[data-solid='book-2'] {
+  --c: var(--cx-lamp);
+}
+[data-solid='book-3'] {
+  --c: color-mix(in srgb, var(--cx-ok) 70%, var(--cx-night));
+}
+[data-solid='book-4'] {
+  --c: var(--cx-sky);
+}
+[data-solid='book-5'] {
+  --c: color-mix(in srgb, var(--cx-threat) 75%, var(--cx-night));
+}
+[data-solid='book-6'] {
+  --c: var(--cx-prussian);
+}
+[data-solid='book-7'] {
+  --c: var(--cx-lamp-soft);
+}
+[data-solid='book-8'] {
+  --c: var(--cx-deep);
+}
+[data-solid='book-9'] {
+  --c: var(--cx-skin-shade);
+}
+[data-solid='book-10'] {
+  --c: var(--cx-case-3);
+}
+
+.spine {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cx-white);
+  font: 700 calc(2.1 * var(--u)) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  writing-mode: vertical-rl;
+}
+
+/* Router sobre la biblioteca: encendido e internet fijos; el wifi titila solo conectado. */
+:is([data-solid='router'], [data-solid='antenna-a'], [data-solid='antenna-b']) {
+  --c: var(--cx-case-2);
+}
+
+.routerLed {
+  position: absolute;
+  top: calc(3.4 * var(--u));
+  inline-size: calc(1.2 * var(--u));
+  block-size: calc(1.2 * var(--u));
+  border-radius: 50%;
+  background: var(--cx-ok);
+}
+
+.routerLed[data-led='power'] {
+  left: calc(4 * var(--u));
+}
+
+.routerLed[data-led='internet'] {
+  left: calc(8 * var(--u));
+}
+
+.routerLed[data-led='wifi'] {
+  left: calc(12 * var(--u));
+  background: var(--cx-case-3);
+}
+
+.room[data-net='up'] .routerLed[data-led='wifi'] {
+  background: var(--cx-ok);
+}
+
+/* Plantas: macetas de barro y hojas verdes. */
+:is([data-solid='fplant-pot'], [data-solid='splant-pot']) {
+  --c: var(--cx-skin-shade);
+}
+
+:is([data-solid='fplant-leaves'], [data-solid='splant-leaves']) {
+  --c: color-mix(in srgb, var(--cx-ok) 62%, var(--cx-night));
+  --c-top: color-mix(in srgb, var(--cx-ok) 80%, var(--cx-night));
+}
+
+/* Pósters genéricos: la red de la casa (ISP → router → switch → PC y srv-01) y uno que pide calma. */
+[data-solid='poster-net'] {
+  --c-front: var(--cx-deep);
+}
+
+[data-solid='poster-net'] > [data-face='front'] {
+  box-shadow: inset 0 0 0 calc(1.2 * var(--u)) var(--cx-mist);
+}
+
+.netTitle {
+  position: absolute;
+  top: calc(3 * var(--u));
+  left: 0;
+  inline-size: 100%;
+  color: var(--cx-mist);
+  font: 700 calc(3 * var(--u)) / 1 var(--font-mono);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.netDiagram {
+  position: absolute;
+  inset: calc(10 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u));
+  background:
+    linear-gradient(var(--cx-sky), var(--cx-sky)) 50% 0 / 34% 14% no-repeat,
+    linear-gradient(var(--cx-lamp-soft), var(--cx-lamp-soft)) 50% 34% / 24% 12% no-repeat,
+    linear-gradient(var(--cx-ok), var(--cx-ok)) 50% 64% / 24% 12% no-repeat,
+    linear-gradient(var(--cx-mist), var(--cx-mist)) 8% 100% / 24% 12% no-repeat,
+    linear-gradient(var(--cx-mist), var(--cx-mist)) 92% 100% / 24% 12% no-repeat,
+    linear-gradient(var(--cx-mist), var(--cx-mist)) 50% 10% / 2% 56% no-repeat,
+    linear-gradient(var(--cx-mist), var(--cx-mist)) 50% 82% / 72% 2% no-repeat,
+    linear-gradient(var(--cx-mist), var(--cx-mist)) 14% 90% / 2% 14% no-repeat,
+    linear-gradient(var(--cx-mist), var(--cx-mist)) 86% 90% / 2% 14% no-repeat;
+}
+
+[data-solid='poster-calm'] {
+  --c-left: var(--cx-cobalt);
+}
+
+[data-solid='poster-calm'] > [data-face='left'] {
+  box-shadow: inset 0 0 0 calc(1.2 * var(--u)) var(--cx-mist);
+}
+
+.calm {
+  position: absolute;
+  inset: calc(3.5 * var(--u));
+  display: grid;
+  place-items: center;
+  color: var(--cx-white);
+  font: 700 calc(3.6 * var(--u)) / 1.25 var(--font-mono);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Perchero con la chaqueta: riel y perilla de metal; chaqueta verde oscuro con cierre, bolsillos, pretina
+   y puños, y la capucha un tono más oscura. */
+:is([data-solid='hook'], [data-solid='peg']) {
+  --c: var(--cx-steel);
+}
+
+:is([data-solid='jacket'], [data-solid='jacket-hood'], [data-solid='sleeve-a'], [data-solid='sleeve-b']) {
+  --cloth: color-mix(in srgb, var(--cx-ok) 42%, var(--cx-night));
+  --seam: color-mix(in srgb, var(--cx-ok) 24%, var(--cx-night));
+  --c: var(--cloth);
+}
+
+[data-solid='jacket'] {
+  --c-left:
+    linear-gradient(var(--cx-steel), var(--cx-steel)) 50% 0 / calc(0.6 * var(--u)) calc(100% - 3 * var(--u)) no-repeat,
+    linear-gradient(var(--seam), var(--seam)) 14% 62% / 26% calc(0.9 * var(--u)) no-repeat,
+    linear-gradient(var(--seam), var(--seam)) 86% 62% / 26% calc(0.9 * var(--u)) no-repeat,
+    linear-gradient(to bottom, transparent calc(100% - 3 * var(--u)), var(--seam) 0), var(--cloth);
+}
+
+:is([data-solid='sleeve-a'], [data-solid='sleeve-b']) {
+  --c-left: linear-gradient(to bottom, transparent calc(100% - 3 * var(--u)), var(--seam) 0), var(--cloth);
+}
+
+[data-solid='jacket-hood'] {
+  --c: color-mix(in srgb, var(--cloth) 80%, var(--cx-night));
+}
+
+/* Soporte con los audífonos de estudio; canaleta y bandeja de cables. */
+:is([data-solid='hp-base'], [data-solid='hp-post'], [data-solid='raceway']) {
+  --c: var(--cx-case-3);
+}
+
+:is([data-solid='hp-band'], [data-solid='hp-cup-l'], [data-solid='hp-cup-r'], [data-solid='cable-tray']) {
+  --c: var(--cx-case-2);
+}
+
+/* Alfombra junto a la cama (en el plano del piso). */
+.bedRug {
+  position: absolute;
+  top: calc(168 * var(--u));
+  left: calc(94 * var(--u));
+  inline-size: calc(48 * var(--u));
+  block-size: calc(70 * var(--u));
+  border: calc(2 * var(--u)) solid color-mix(in srgb, var(--cx-skin-shade) 70%, var(--cx-night));
+  background: color-mix(in srgb, var(--cx-skin-shade) 40%, var(--cx-deep));
+}
+
+/* ── Movimiento (nunca con "reducir movimiento") ────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .starA {
+    animation: twinkle 3.1s steps(1, end) infinite;
+  }
+  .starB {
+    animation: twinkle 4.3s steps(1, end) -1.2s infinite;
+  }
+  .starC {
+    animation: twinkle 5.7s steps(1, end) -2.6s infinite;
+  }
+  .beacon {
+    animation: blink 2.4s steps(1, end) infinite;
+  }
+  .clock .colon {
+    animation: blink 2s steps(1, end) infinite;
+  }
+  .steam {
+    animation: steam 2.4s ease-out infinite;
+  }
+
+  /* El PJ, fluido y simétrico (transforms y ease-in-out, sin steps): las dos manos teclean alternadas con
+     la misma amplitud; cada tanto la derecha va al mouse y lo mueve; la cabeza mira los tres monitores;
+     respira y a ratos se echa atrás. Todos los ciclos son múltiplos de 640 ms, así no se desfasan. */
+  [data-group^='shoulder'],
+  [data-group='elbow'] {
+    transition: rotate 320ms var(--ease);
+  }
+  .room[data-pose='typing'] [data-group='shoulder-l'] [data-group='elbow'] {
+    animation: type 640ms ease-in-out infinite;
+  }
+  .room[data-pose='typing'] [data-group='shoulder-r'] [data-group='elbow'] {
+    animation: type 640ms ease-in-out -320ms infinite;
+  }
+  .room[data-pose='typing'] [data-group='shoulder-r'] {
+    animation: reach 9600ms ease-in-out infinite;
+  }
+  .room[data-pose='typing'] [data-solid='mouse'] {
+    animation: nudge 9600ms ease-in-out infinite;
+  }
+  .room[data-pose='typing'] [data-group='head'] {
+    animation: look 15360ms ease-in-out infinite;
+  }
+  .room[data-pose='typing'] [data-group='upper'] {
+    animation:
+      breathe 4480ms ease-in-out infinite,
+      lean 28800ms ease-in-out infinite;
+  }
+
+  /* Sonido activado: los parlantes laten. */
+  .room[data-sound='on'] .woofer {
+    animation: thump 860ms ease-in-out infinite;
+  }
+
+  /* LEDs: el enlace del switch titila con tráfico; los discos de srv-01, rápido instalando y suave en
+     vivo; la salud degradada parpadea; el wifi del router, solo conectado (nunca más de 3 por segundo). */
+  .room[data-net='up'] .switchLeds {
+    animation: activity 1.6s steps(1, end) infinite;
+  }
+  .room[data-setup='installing'] .driveLeds {
+    animation: blink 420ms steps(1, end) infinite;
+  }
+  .room[data-setup='ready'] .driveLeds {
+    animation: activity 2.2s steps(1, end) infinite;
+  }
+  .room[data-setup='ready'][data-server='degraded'] .healthLed {
+    animation: blink 900ms steps(1, end) infinite;
+  }
+  .room[data-alarm] .driveLeds {
+    animation: none;
+  }
+  .room[data-net='up'] .routerLed[data-led='wifi'] {
+    animation: activity 1.2s steps(1, end) infinite;
+  }
+
+  /* Caído: humo que sube, la baliza que parpadea y su luz que barre la pared. */
+  .smoke > i {
+    animation: puff 2.4s ease-out infinite;
+  }
+  .smoke > i:nth-child(2) {
+    animation-delay: -0.8s;
+  }
+  .smoke > i:nth-child(3) {
+    animation-delay: -1.6s;
+  }
+  /* La baliza gira: una franja de luz pasa por sus tres caras, una tras otra (un giro cada 1,2 s). */
+  .room[data-alarm] :is([data-solid='beacon-lens'], [data-solid='beacon-dome']) > [data-face] {
+    background-image: linear-gradient(
+      to right,
+      transparent 38%,
+      color-mix(in srgb, var(--cx-white) 60%, transparent) 50%,
+      transparent 62%
+    );
+    background-size: 300% 100%;
+    animation: spin 1.2s linear infinite;
+  }
+  .room[data-alarm] :is([data-solid='beacon-lens'], [data-solid='beacon-dome']) > [data-face='front'] {
+    animation-delay: -0.4s;
+  }
+  .room[data-alarm] :is([data-solid='beacon-lens'], [data-solid='beacon-dome']) > [data-face='right'] {
+    animation-delay: -0.8s;
+  }
+  .room[data-alarm] .sweep {
+    animation: sweep 1.8s linear infinite;
+  }
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.3;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes led {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.3;
+  }
+  38% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.3;
+  }
+  66% {
+    opacity: 1;
+  }
+}
+
+@keyframes type {
+  0%,
+  100% {
+    rotate: x -90deg;
+  }
+  50% {
+    rotate: x -84deg;
+  }
+}
+
+/* La mano derecha va al mouse (el hombro gira hacia afuera), lo mueve y vuelve al teclado. */
+@keyframes reach {
+  0%,
+  66% {
+    rotate: y 0deg;
+  }
+  72%,
+  90% {
+    rotate: y -27deg;
+  }
+  96%,
+  100% {
+    rotate: y 0deg;
+  }
+}
+
+/* El mouse se desliza un poco bajo la mano y vuelve a su lugar. */
+@keyframes nudge {
+  0%,
+  74% {
+    translate: calc(var(--x) * var(--u)) calc(var(--y) * var(--u)) calc((var(--z) + var(--d) / 2) * var(--u));
+  }
+  80% {
+    translate: calc((var(--x) + 2.5) * var(--u)) calc(var(--y) * var(--u))
+      calc((var(--z) + var(--d) / 2 - 2) * var(--u));
+  }
+  86% {
+    translate: calc((var(--x) - 1) * var(--u)) calc(var(--y) * var(--u)) calc((var(--z) + var(--d) / 2 + 1) * var(--u));
+  }
+  92%,
+  100% {
+    translate: calc(var(--x) * var(--u)) calc(var(--y) * var(--u)) calc((var(--z) + var(--d) / 2) * var(--u));
+  }
+}
+
+/* La cabeza pasa por los tres monitores: centro, izquierda, centro, derecha. */
+@keyframes look {
+  0%,
+  22% {
+    rotate: y 0deg;
+  }
+  30%,
+  42% {
+    rotate: y 16deg;
+  }
+  50%,
+  64% {
+    rotate: y 0deg;
+  }
+  72%,
+  84% {
+    rotate: y -16deg;
+  }
+  92%,
+  100% {
+    rotate: y 0deg;
+  }
+}
+
+/* Respira: el tronco crece apenas desde la cadera. */
+@keyframes breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.01 1.018 1.01;
+  }
+}
+
+/* A ratos se echa atrás contra el respaldo y vuelve. */
+@keyframes lean {
+  0%,
+  74% {
+    rotate: x 0deg;
+  }
+  80%,
+  90% {
+    rotate: x -4deg;
+  }
+  97%,
+  100% {
+    rotate: x 0deg;
+  }
+}
+
+@keyframes activity {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.45;
+  }
+  55% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes thump {
+  50% {
+    scale: 1.08;
+  }
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    translate: calc(225 * var(--u)) calc(88 * var(--u)) calc(35.5 * var(--u));
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(225 * var(--u)) calc(80 * var(--u)) calc(35.5 * var(--u));
+  }
+}
+
+@keyframes puff {
+  0% {
+    opacity: 0.8;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-12 * var(--u))) scale(1.4);
+  }
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-90 * var(--u)));
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(30 * var(--u)));
+  }
+}
+
+@keyframes spin {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ── 3. Geometría (GENERADA desde solids.ts: no editar a mano; un test la compara) ─────────────── */
+[data-solid='board'] {
+  --x: 0;
+  --y: 24;
+  --z: 22;
+  --w: 3;
+  --h: 64;
+  --d: 90;
+}
+[data-solid='sill'] {
+  --x: 12;
+  --y: 82;
+  --z: 0;
+  --w: 88;
+  --h: 4;
+  --d: 7;
+}
+[data-solid='pot'] {
+  --x: 22;
+  --y: 74;
+  --z: 1;
+  --w: 8;
+  --h: 8;
+  --d: 5;
+}
+[data-solid='plant'] {
+  --x: 19;
+  --y: 62;
+  --z: 1;
+  --w: 14;
+  --h: 12;
+  --d: 5;
+}
+[data-solid='clock'] {
+  --x: 145;
+  --y: 16;
+  --z: 0;
+  --w: 30;
+  --h: 14;
+  --d: 3;
+}
+[data-solid='points'] {
+  --x: 145;
+  --y: 32;
+  --z: 0;
+  --w: 30;
+  --h: 9;
+  --d: 2;
+}
+[data-solid='desk-top'] {
+  --x: 84;
+  --y: 104;
+  --z: 6;
+  --w: 152;
+  --h: 4;
+  --d: 44;
+}
+[data-solid='desk-leg'] {
+  --x: 86;
+  --y: 108;
+  --z: 8;
+  --w: 4;
+  --h: 38;
+  --d: 40;
+}
+[data-solid='desk-drawers'] {
+  --x: 196;
+  --y: 108;
+  --z: 10;
+  --w: 36;
+  --h: 38;
+  --d: 38;
+}
+[data-solid='keyboard'] {
+  --x: 142;
+  --y: 102;
+  --z: 34;
+  --w: 36;
+  --h: 2;
+  --d: 11;
+}
+[data-solid='mouse'] {
+  --x: 186;
+  --y: 102.5;
+  --z: 37;
+  --w: 5;
+  --h: 1.5;
+  --d: 8;
+}
+[data-solid='mug'] {
+  --x: 222;
+  --y: 96;
+  --z: 32;
+  --w: 7;
+  --h: 8;
+  --d: 7;
+}
+[data-solid='mug-handle'] {
+  --x: 229;
+  --y: 98;
+  --z: 34.5;
+  --w: 2;
+  --h: 4;
+  --d: 2;
+}
+[data-solid='lamp-base'] {
+  --x: 84;
+  --y: 102;
+  --z: 10;
+  --w: 12;
+  --h: 2;
+  --d: 10;
+}
+[data-solid='lamp-post'] {
+  --x: 89;
+  --y: 70;
+  --z: 14;
+  --w: 2;
+  --h: 32;
+  --d: 2;
+}
+[data-solid='lamp-arm'] {
+  --x: 89;
+  --y: 68;
+  --z: 14;
+  --w: 2;
+  --h: 2;
+  --d: 18;
+}
+[data-solid='lamp-shade'] {
+  --x: 84;
+  --y: 70;
+  --z: 24;
+  --w: 12;
+  --h: 7;
+  --d: 10;
+}
+[data-solid='mon-body'] {
+  --x: -20;
+  --y: -40;
+  --z: -1;
+  --w: 40;
+  --h: 26;
+  --d: 3;
+}
+[data-solid='mon-neck'] {
+  --x: -2;
+  --y: -16;
+  --z: -4;
+  --w: 4;
+  --h: 14;
+  --d: 3;
+}
+[data-solid='mon-base'] {
+  --x: -8;
+  --y: -2;
+  --z: -8;
+  --w: 16;
+  --h: 2;
+  --d: 12;
+}
+[data-solid='case'] {
+  --x: 0;
+  --y: 0;
+  --z: 0;
+  --w: 26;
+  --h: 46;
+  --d: 34;
+}
+[data-solid='tray'] {
+  --x: 17;
+  --y: 3;
+  --z: 3;
+  --w: 1;
+  --h: 40;
+  --d: 28;
+}
+[data-solid='gpu'] {
+  --x: 3;
+  --y: 20;
+  --z: 6;
+  --w: 14;
+  --h: 4;
+  --d: 24;
+}
+[data-solid='cooler'] {
+  --x: 5;
+  --y: 7;
+  --z: 10;
+  --w: 10;
+  --h: 9;
+  --d: 10;
+}
+[data-solid='fans'] {
+  --x: 1;
+  --y: 43;
+  --z: 2;
+  --w: 16;
+  --h: 1;
+  --d: 30;
+}
+[data-solid='light'] {
+  --x: 1;
+  --y: 1.5;
+  --z: 2;
+  --w: 16;
+  --h: 0.5;
+  --d: 30;
+}
+[data-solid='sound-cab'] {
+  --x: 26;
+  --y: 118;
+  --z: 6;
+  --w: 52;
+  --h: 28;
+  --d: 28;
+}
+[data-solid='spk-l'] {
+  --x: 28;
+  --y: 95;
+  --z: 12;
+  --w: 13;
+  --h: 23;
+  --d: 12;
+}
+[data-solid='spk-r'] {
+  --x: 63;
+  --y: 95;
+  --z: 12;
+  --w: 13;
+  --h: 23;
+  --d: 12;
+}
+[data-solid='mixer'] {
+  --x: 44;
+  --y: 113;
+  --z: 14;
+  --w: 16;
+  --h: 5;
+  --d: 14;
+}
+[data-solid='thigh-l'] {
+  --x: 148;
+  --y: 108;
+  --z: 46;
+  --w: 11;
+  --h: 8;
+  --d: 30;
+}
+[data-solid='thigh-r'] {
+  --x: 161;
+  --y: 108;
+  --z: 46;
+  --w: 11;
+  --h: 8;
+  --d: 30;
+}
+[data-solid='shin-l'] {
+  --x: 149;
+  --y: 116;
+  --z: 46;
+  --w: 9;
+  --h: 25;
+  --d: 8;
+}
+[data-solid='shin-r'] {
+  --x: 162;
+  --y: 116;
+  --z: 46;
+  --w: 9;
+  --h: 25;
+  --d: 8;
+}
+[data-solid='shoe-l'] {
+  --x: 148;
+  --y: 141;
+  --z: 38;
+  --w: 11;
+  --h: 5;
+  --d: 16;
+}
+[data-solid='shoe-r'] {
+  --x: 161;
+  --y: 141;
+  --z: 38;
+  --w: 11;
+  --h: 5;
+  --d: 16;
+}
+[data-solid='torso'] {
+  --x: 147;
+  --y: 78;
+  --z: 64;
+  --w: 26;
+  --h: 30;
+  --d: 14;
+}
+[data-solid='hood'] {
+  --x: 152;
+  --y: 79;
+  --z: 78;
+  --w: 16;
+  --h: 9;
+  --d: 3;
+}
+[data-solid='neck'] {
+  --x: 156;
+  --y: 74;
+  --z: 67;
+  --w: 8;
+  --h: 4;
+  --d: 8;
+}
+[data-solid='head'] {
+  --x: -9;
+  --y: -20;
+  --z: -9;
+  --w: 18;
+  --h: 20;
+  --d: 18;
+}
+[data-solid='band'] {
+  --x: -12;
+  --y: -23;
+  --z: -2;
+  --w: 24;
+  --h: 3;
+  --d: 4;
+}
+[data-solid='cup-l'] {
+  --x: -12;
+  --y: -20;
+  --z: -5;
+  --w: 3;
+  --h: 10;
+  --d: 10;
+}
+[data-solid='cup-r'] {
+  --x: 9;
+  --y: -20;
+  --z: -5;
+  --w: 3;
+  --h: 10;
+  --d: 10;
+}
+[data-solid='upper'] {
+  --x: -3;
+  --y: 0;
+  --z: -4;
+  --w: 6;
+  --h: 18;
+  --d: 8;
+}
+[data-solid='fore'] {
+  --x: -3;
+  --y: 0;
+  --z: -3;
+  --w: 6;
+  --h: 22;
+  --d: 6;
+}
+[data-solid='hand'] {
+  --x: -3;
+  --y: 22;
+  --z: -2.5;
+  --w: 6;
+  --h: 6;
+  --d: 5;
+}
+[data-solid='seat'] {
+  --x: 138;
+  --y: 116;
+  --z: 50;
+  --w: 44;
+  --h: 5;
+  --d: 36;
+}
+[data-solid='backrest'] {
+  --x: 140;
+  --y: 90;
+  --z: 82;
+  --w: 40;
+  --h: 26;
+  --d: 5;
+}
+[data-solid='post'] {
+  --x: 158;
+  --y: 121;
+  --z: 66;
+  --w: 4;
+  --h: 20;
+  --d: 4;
+}
+[data-solid='base-x'] {
+  --x: 142;
+  --y: 141;
+  --z: 66;
+  --w: 36;
+  --h: 5;
+  --d: 4;
+}
+[data-solid='base-z'] {
+  --x: 158;
+  --y: 141;
+  --z: 50;
+  --w: 4;
+  --h: 5;
+  --d: 36;
+}
+[data-solid='rack'] {
+  --x: 268;
+  --y: 20;
+  --z: 4;
+  --w: 48;
+  --h: 126;
+  --d: 40;
+}
+[data-solid='server'] {
+  --x: 270;
+  --y: 74;
+  --z: 44;
+  --w: 44;
+  --h: 6;
+  --d: 3;
+}
+[data-solid='cable'] {
+  --x: 268.5;
+  --y: 77;
+  --z: 44.5;
+  --w: 1.5;
+  --h: 69;
+  --d: 1.5;
+}
+[data-solid='beacon-base'] {
+  --x: 284;
+  --y: 16;
+  --z: 28;
+  --w: 12;
+  --h: 4;
+  --d: 12;
+}
+[data-solid='beacon-lens'] {
+  --x: 285.5;
+  --y: 9;
+  --z: 29.5;
+  --w: 9;
+  --h: 7;
+  --d: 9;
+}
+[data-solid='beacon-dome'] {
+  --x: 287;
+  --y: 6;
+  --z: 31;
+  --w: 6;
+  --h: 3;
+  --d: 6;
+}
+[data-solid='cart-top'] {
+  --x: 270;
+  --y: 102;
+  --z: 54;
+  --w: 36;
+  --h: 3;
+  --d: 26;
+}
+[data-solid='cart-leg-l'] {
+  --x: 271;
+  --y: 105;
+  --z: 77;
+  --w: 2;
+  --h: 41;
+  --d: 2;
+}
+[data-solid='cart-leg-r'] {
+  --x: 303;
+  --y: 105;
+  --z: 77;
+  --w: 2;
+  --h: 41;
+  --d: 2;
+}
+[data-solid='cart-leg-bl'] {
+  --x: 271;
+  --y: 105;
+  --z: 55;
+  --w: 2;
+  --h: 41;
+  --d: 2;
+}
+[data-solid='cart-leg-br'] {
+  --x: 303;
+  --y: 105;
+  --z: 55;
+  --w: 2;
+  --h: 41;
+  --d: 2;
+}
+[data-solid='laptop'] {
+  --x: 276;
+  --y: 100;
+  --z: 60;
+  --w: 24;
+  --h: 2;
+  --d: 16;
+}
+[data-solid='lid'] {
+  --x: -12;
+  --y: -17;
+  --z: -1;
+  --w: 24;
+  --h: 17;
+  --d: 1;
+}
+[data-solid='raceway'] {
+  --x: 236;
+  --y: 140;
+  --z: 0;
+  --w: 32;
+  --h: 4;
+  --d: 2;
+}
+[data-solid='cable-tray'] {
+  --x: 112;
+  --y: 108;
+  --z: 8;
+  --w: 80;
+  --h: 4;
+  --d: 8;
+}
+[data-solid='hp-base'] {
+  --x: 224;
+  --y: 102;
+  --z: 10;
+  --w: 9;
+  --h: 2;
+  --d: 8;
+}
+[data-solid='hp-post'] {
+  --x: 227.5;
+  --y: 88;
+  --z: 13;
+  --w: 2;
+  --h: 14;
+  --d: 2;
+}
+[data-solid='hp-band'] {
+  --x: 221.5;
+  --y: 85;
+  --z: 12;
+  --w: 13;
+  --h: 3;
+  --d: 4;
+}
+[data-solid='hp-cup-l'] {
+  --x: 220;
+  --y: 88;
+  --z: 11;
+  --w: 2.5;
+  --h: 7;
+  --d: 6;
+}
+[data-solid='hp-cup-r'] {
+  --x: 233;
+  --y: 88;
+  --z: 11;
+  --w: 2.5;
+  --h: 7;
+  --d: 6;
+}
+[data-solid='poster-net'] {
+  --x: 184;
+  --y: 6;
+  --z: 0;
+  --w: 50;
+  --h: 46;
+  --d: 1;
+}
+[data-solid='fplant-pot'] {
+  --x: 4;
+  --y: 128;
+  --z: 6;
+  --w: 18;
+  --h: 18;
+  --d: 18;
+}
+[data-solid='fplant-leaves'] {
+  --x: 2;
+  --y: 96;
+  --z: 4;
+  --w: 22;
+  --h: 32;
+  --d: 22;
+}
+[data-solid='bed-head'] {
+  --x: 2;
+  --y: 104;
+  --z: 146;
+  --w: 84;
+  --h: 42;
+  --d: 4;
+}
+[data-solid='bed-frame'] {
+  --x: 2;
+  --y: 130;
+  --z: 150;
+  --w: 84;
+  --h: 16;
+  --d: 110;
+}
+[data-solid='mattress'] {
+  --x: 4;
+  --y: 120;
+  --z: 150;
+  --w: 80;
+  --h: 10;
+  --d: 108;
+}
+[data-solid='pillow'] {
+  --x: 12;
+  --y: 115;
+  --z: 152;
+  --w: 64;
+  --h: 5;
+  --d: 16;
+}
+[data-solid='blanket'] {
+  --x: 3;
+  --y: 117;
+  --z: 172;
+  --w: 82;
+  --h: 8;
+  --d: 87;
+}
+[data-solid='nightstand'] {
+  --x: 2;
+  --y: 122;
+  --z: 118;
+  --w: 24;
+  --h: 24;
+  --d: 24;
+}
+[data-solid='night-lamp'] {
+  --x: 8;
+  --y: 112;
+  --z: 124;
+  --w: 10;
+  --h: 10;
+  --d: 10;
+}
+[data-solid='book'] {
+  --x: 18.5;
+  --y: 119.5;
+  --z: 126;
+  --w: 7;
+  --h: 2.5;
+  --d: 12;
+}
+[data-solid='shelf-back'] {
+  --x: 316;
+  --y: 40;
+  --z: 110;
+  --w: 2;
+  --h: 106;
+  --d: 60;
+}
+[data-solid='shelf-side-a'] {
+  --x: 296;
+  --y: 40;
+  --z: 108;
+  --w: 22;
+  --h: 106;
+  --d: 2;
+}
+[data-solid='shelf-side-b'] {
+  --x: 296;
+  --y: 40;
+  --z: 170;
+  --w: 22;
+  --h: 106;
+  --d: 2;
+}
+[data-solid='shelf-0'] {
+  --x: 296;
+  --y: 40;
+  --z: 110;
+  --w: 22;
+  --h: 2;
+  --d: 60;
+}
+[data-solid='shelf-1'] {
+  --x: 296;
+  --y: 64;
+  --z: 110;
+  --w: 20;
+  --h: 2;
+  --d: 60;
+}
+[data-solid='shelf-2'] {
+  --x: 296;
+  --y: 90;
+  --z: 110;
+  --w: 20;
+  --h: 2;
+  --d: 60;
+}
+[data-solid='shelf-3'] {
+  --x: 296;
+  --y: 116;
+  --z: 110;
+  --w: 20;
+  --h: 2;
+  --d: 60;
+}
+[data-solid='shelf-4'] {
+  --x: 296;
+  --y: 142;
+  --z: 110;
+  --w: 20;
+  --h: 4;
+  --d: 60;
+}
+[data-solid='book-1'] {
+  --x: 300;
+  --y: 46;
+  --z: 112;
+  --w: 15;
+  --h: 18;
+  --d: 6;
+}
+[data-solid='book-2'] {
+  --x: 300;
+  --y: 48;
+  --z: 118;
+  --w: 15;
+  --h: 16;
+  --d: 5;
+}
+[data-solid='book-3'] {
+  --x: 300;
+  --y: 45;
+  --z: 123;
+  --w: 15;
+  --h: 19;
+  --d: 7;
+}
+[data-solid='book-4'] {
+  --x: 300;
+  --y: 49;
+  --z: 130;
+  --w: 15;
+  --h: 15;
+  --d: 4;
+}
+[data-solid='book-5'] {
+  --x: 300;
+  --y: 68;
+  --z: 112;
+  --w: 15;
+  --h: 22;
+  --d: 6;
+}
+[data-solid='book-6'] {
+  --x: 300;
+  --y: 67;
+  --z: 118;
+  --w: 15;
+  --h: 23;
+  --d: 6;
+}
+[data-solid='book-7'] {
+  --x: 300;
+  --y: 76;
+  --z: 124;
+  --w: 15;
+  --h: 14;
+  --d: 4;
+}
+[data-solid='book-8'] {
+  --x: 300;
+  --y: 72;
+  --z: 128;
+  --w: 15;
+  --h: 18;
+  --d: 5;
+}
+[data-solid='book-9'] {
+  --x: 300;
+  --y: 100;
+  --z: 112;
+  --w: 15;
+  --h: 16;
+  --d: 6;
+}
+[data-solid='book-10'] {
+  --x: 300;
+  --y: 98;
+  --z: 118;
+  --w: 15;
+  --h: 18;
+  --d: 5;
+}
+[data-solid='router'] {
+  --x: 300;
+  --y: 32;
+  --z: 126;
+  --w: 14;
+  --h: 8;
+  --d: 20;
+}
+[data-solid='antenna-a'] {
+  --x: 311;
+  --y: 18;
+  --z: 129;
+  --w: 1.5;
+  --h: 14;
+  --d: 1.5;
+}
+[data-solid='antenna-b'] {
+  --x: 311;
+  --y: 18;
+  --z: 142;
+  --w: 1.5;
+  --h: 14;
+  --d: 1.5;
+}
+[data-solid='splant-pot'] {
+  --x: 305;
+  --y: 109;
+  --z: 140;
+  --w: 7;
+  --h: 7;
+  --d: 7;
+}
+[data-solid='splant-leaves'] {
+  --x: 303.5;
+  --y: 99;
+  --z: 138.5;
+  --w: 10;
+  --h: 10;
+  --d: 10;
+}
+[data-solid='poster-calm'] {
+  --x: 317;
+  --y: 28;
+  --z: 46;
+  --w: 3;
+  --h: 40;
+  --d: 32;
+}
+[data-solid='hook'] {
+  --x: 317;
+  --y: 36;
+  --z: 220;
+  --w: 3;
+  --h: 4;
+  --d: 32;
+}
+[data-solid='peg'] {
+  --x: 312;
+  --y: 38;
+  --z: 234;
+  --w: 5;
+  --h: 2;
+  --d: 2;
+}
+[data-solid='jacket-hood'] {
+  --x: 313;
+  --y: 40;
+  --z: 229;
+  --w: 6;
+  --h: 7;
+  --d: 12;
+}
+[data-solid='jacket'] {
+  --x: 312;
+  --y: 46;
+  --z: 225;
+  --w: 7;
+  --h: 38;
+  --d: 20;
+}
+[data-solid='sleeve-a'] {
+  --x: 312.5;
+  --y: 48;
+  --z: 222;
+  --w: 6;
+  --h: 32;
+  --d: 3;
+}
+[data-solid='sleeve-b'] {
+  --x: 312.5;
+  --y: 48;
+  --z: 245;
+  --w: 6;
+  --h: 32;
+  --d: 3;
+}
+[data-group='mon-c'] {
+  --gx: 160;
+  --gy: 104;
+  --gz: 16;
+}
+[data-group='mon-l'] {
+  --gx: 120;
+  --gy: 104;
+  --gz: 23;
+}
+[data-group='mon-r'] {
+  --gx: 200;
+  --gy: 104;
+  --gz: 23;
+}
+[data-group='tower'] {
+  --gx: 240;
+  --gy: 100;
+  --gz: 10;
+}
+[data-group='upper'] {
+  --gx: 0;
+  --gy: 0;
+  --gz: 0;
+}
+[data-group='head'] {
+  --gx: 160;
+  --gy: 74;
+  --gz: 71;
+}
+[data-group='shoulder-l'] {
+  --gx: 144;
+  --gy: 80;
+  --gz: 71;
+}
+[data-group='shoulder-r'] {
+  --gx: 176;
+  --gy: 80;
+  --gz: 71;
+}
+[data-group='elbow'] {
+  --gx: 0;
+  --gy: 18;
+  --gz: 0;
+}
+[data-group='lid'] {
+  --gx: 288;
+  --gy: 100;
+  --gz: 61;
+}

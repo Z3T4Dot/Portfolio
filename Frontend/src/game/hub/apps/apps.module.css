@@ -1,0 +1,79 @@
+/*
+ * Blueprint 09, apps del escritorio del hub (dirección de 2026-10-19): piezas comunes en pixel art.
+ * Viven dentro de .hub (hub.module.css), así que usan sus alias --cx-*; nunca un hex. Contraste sobre
+ * la noche: tinta 17:1, --cx-dim 9,6:1 y --cx-lamp 7,8:1 sobre --cx-surface; ≥ 6:1 sobre --cx-raised.
+ */
+.app {
+  container-type: inline-size;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: 100%;
+  padding: var(--space-3);
+  color: var(--cx-ink);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+@container (min-width: 420px) {
+  .app {
+    padding: var(--space-4);
+  }
+}
+
+/* Etiqueta de datos simulados (§1.4 regla 1: texto, no solo un icono) */
+.tag {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: 2px solid var(--cx-lamp);
+  color: var(--cx-lamp);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Botón y enlace con forma de botón: rectángulo de borde de 2 px y sombra dura de un "píxel". */
+.button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--cx-line);
+  background: var(--cx-raised);
+  box-shadow: 2px 2px 0 var(--cx-bg);
+  color: var(--cx-ink);
+  font: inherit;
+  font-family: var(--font-mono);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--cx-line-soft);
+}
+
+.button:active {
+  box-shadow: none;
+  translate: 2px 2px;
+}
+
+.primary {
+  border-color: var(--cx-lamp-soft);
+  background: var(--cx-lamp);
+  color: var(--cx-bg);
+}
+
+.primary:hover {
+  background: var(--cx-lamp-soft);
+}
+
+.note {
+  margin: 0;
+  color: var(--cx-dim);
+}

@@ -1,0 +1,26 @@
+/* Blueprint 09, iconos de 16×16 del escritorio del hub (pixels.ts): un relleno por tono. */
+.icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ink {
+  fill: currentColor;
+}
+
+.lamp {
+  fill: var(--cx-lamp);
+}
+
+.ok {
+  fill: var(--cx-ok);
+}
+
+.threat {
+  fill: var(--cx-threat);
+}
+
+.dim {
+  fill: var(--cx-dim);
+}

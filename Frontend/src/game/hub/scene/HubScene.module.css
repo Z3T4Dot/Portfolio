@@ -1,0 +1,376 @@
+/*
+ * Blueprint 09 §12 (foco visible, objetivos ≥ 44 px, movimiento) y §13 (responsive y táctil), dirección
+ * del hub de 2026-10-19: el marco 16:9 del cuarto 3D, la cámara en primera persona, los objetos operables
+ * y sus controles. --u es un píxel de la ilustración: 1/320 del ancho del marco (el marco es el contenedor
+ * de las unidades cqw). La cámara es UNA transformación del escenario con las variables que escribe rig.ts
+ * con setProperty (G7; sin style inline por la CSP):
+ *   translate3d(centro del marco, PERSPECTIVE) rotateX(pitch) rotateY(yaw) translate3d(−cámara)
+ * (space.ts repite la cuenta). Los valores por defecto son la vista inicial (HOME de camera.ts), así el HTML
+ * prerenderizado ya muestra el cuarto. Tintas: los alias --cx-* de hub.module.css.
+ */
+.root {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Todo el ancho del contenedor, pero nunca más alto que 70svh: el ancho cede para que el marco siga en
+   16:9. */
+.frame,
+.bar {
+  inline-size: min(100%, calc(70vh * 16 / 9 + 4px));
+  inline-size: min(100%, calc(70svh * 16 / 9 + 4px));
+  margin-inline: auto;
+}
+
+.frame {
+  container-type: inline-size;
+  position: relative;
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-bg);
+}
+
+/* El gesto horizontal es de la sala (mirar); el vertical sigue desplazando la página. */
+.viewport {
+  --u: calc(100cqw / 320);
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  perspective: calc(200 * var(--u));
+  perspective-origin: 50% 50%;
+  background: var(--cx-night);
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.viewport[data-motion='drag'] {
+  cursor: grabbing;
+}
+
+.stage {
+  --cam-x: 150;
+  --cam-y: 68;
+  --cam-z: 280;
+  --cam-yaw: 0;
+  --cam-pitch: -6;
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: 0;
+  block-size: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 0 0;
+  transform: translate3d(calc(160 * var(--u)), calc(90 * var(--u)), calc(200 * var(--u)))
+    rotateX(calc(var(--cam-pitch) * 1deg)) rotateY(calc(var(--cam-yaw) * 1deg))
+    translate3d(
+      calc(var(--cam-x) * -1 * var(--u)),
+      calc(var(--cam-y) * -1 * var(--u)),
+      calc(var(--cam-z) * -1 * var(--u))
+    );
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Transiciones solo con teclas sueltas, botones, rueda y vuelos; arrastrar y andar seguido van al cuadro.
+   El vuelo dura FLY_MS. */
+@media (prefers-reduced-motion: no-preference) {
+  .viewport[data-motion='ease'] .stage {
+    transition: transform 160ms var(--ease);
+  }
+  .viewport[data-motion='wheel'] .stage {
+    transition: transform 90ms linear;
+  }
+  .viewport[data-motion='fly'] .stage {
+    transition: transform 760ms cubic-bezier(0.65, 0, 0.25, 1);
+  }
+}
+
+/* ── Objetos operables ──────────────────────────────────────────────────────────────────────────────
+   Cada botón es un rectángulo en 3D delante de su objeto (SPOTS en solids.ts; un test los compara), así
+   se mueve con él. El del tablero va sobre la pared izquierda, mirando al cuarto. */
+.spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: max(calc(var(--sw) * var(--u)), var(--target-min));
+  block-size: max(calc(var(--sh) * var(--u)), var(--target-min));
+  transform-origin: 0 0 0;
+  translate: calc(var(--sx) * var(--u)) calc(var(--sy) * var(--u)) calc(var(--sz) * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--cx-ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.spot[data-spot='board'] {
+  --sx: 4;
+  --sy: 24;
+  --sz: 112;
+  --sw: 90;
+  --sh: 64;
+  rotate: y 90deg;
+}
+
+.spot[data-spot='window'] {
+  --sx: 12;
+  --sy: 16;
+  --sz: 0.5;
+  --sw: 88;
+  --sh: 66;
+}
+
+.spot[data-spot='sound'] {
+  --sx: 26;
+  --sy: 95;
+  --sz: 34.5;
+  --sw: 52;
+  --sh: 51;
+}
+
+.spot[data-spot='lamp'] {
+  --sx: 84;
+  --sy: 68;
+  --sz: 34.5;
+  --sw: 12;
+  --sh: 36;
+}
+
+.spot[data-spot='monitor'] {
+  --sx: 100;
+  --sy: 46;
+  --sz: 50.5;
+  --sw: 166;
+  --sh: 100;
+}
+
+.spot[data-spot='rack'] {
+  --sx: 268;
+  --sy: 20;
+  --sz: 47.5;
+  --sw: 48;
+  --sh: 126;
+}
+
+/* Marcas de esquina: enmarcan el objeto (el botón va sobre su cara) con el puntero encima o el foco. Fuera
+   de eso no se dibujan: en el aire, lejos del objeto, se leían como piezas sueltas. */
+.spot::before,
+.spot::after {
+  content: '';
+  position: absolute;
+  inline-size: calc(4 * var(--u));
+  block-size: calc(4 * var(--u));
+  border: 0 solid var(--cx-accent);
+  opacity: 0;
+}
+
+.spot::before {
+  top: 0;
+  left: 0;
+  border-block-start-width: calc(0.8 * var(--u));
+  border-inline-start-width: calc(0.8 * var(--u));
+}
+
+.spot::after {
+  right: 0;
+  bottom: 0;
+  border-block-end-width: calc(0.8 * var(--u));
+  border-inline-end-width: calc(0.8 * var(--u));
+}
+
+/* El servidor caído: las marcas del rack en rojo y a la vista (sobre las esquinas del rack), además del
+   texto del botón. */
+.spot[data-state='down']::before,
+.spot[data-state='down']::after {
+  border-color: var(--cx-threat);
+  opacity: 1;
+}
+
+.viewport .spot:focus-visible {
+  outline-width: calc(1 * var(--u));
+  outline-offset: calc(-1 * var(--u));
+}
+
+/* Etiqueta: es el nombre accesible del botón, así que se oculta con opacidad (no con display ni
+   visibility, que la sacarían del nombre). Va dentro del botón, arriba a la izquierda junto a su marca:
+   Chrome recorta lo que un plano 3D dibuja hacia arriba o hacia la izquierda de su caja (centrada arriba
+   del objeto, la etiqueta nunca se veía). Si no cabe a lo ancho, baja de línea. */
+.tag {
+  position: absolute;
+  top: calc(1.4 * var(--u));
+  left: calc(1.4 * var(--u));
+  max-inline-size: calc(100% - 2.8 * var(--u));
+  inline-size: max-content;
+  padding: calc(0.6 * var(--u)) calc(1.8 * var(--u));
+  border: calc(0.6 * var(--u)) solid var(--cx-accent);
+  background: var(--cx-night);
+  color: var(--cx-ink);
+  font: 600 max(0.8125rem, calc(4 * var(--u))) / 1.3 var(--font-mono);
+  text-align: start;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* La lámpara es angosta: su etiqueta sale hacia la derecha, en una línea. La del PC queda a la izquierda
+   de la cabeza del PJ, que está delante. El tablero la lleva debajo, sobre la pared (hacia abajo y a la
+   derecha Chrome sí la dibuja). */
+.spot[data-spot='lamp'] .tag {
+  max-inline-size: none;
+  white-space: nowrap;
+}
+
+.spot[data-spot='monitor'] .tag {
+  max-inline-size: calc(46 * var(--u));
+}
+
+.spot[data-spot='board'] .tag {
+  top: calc(100% + 1 * var(--u));
+  left: 50%;
+  max-inline-size: none;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.spot:focus-visible::before,
+.spot:focus-visible::after,
+.spot:focus-visible .tag {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .spot:hover::before,
+  .spot:hover::after,
+  .spot:hover .tag {
+    opacity: 1;
+  }
+}
+
+/* Mientras la cámara vuela, o con la vista de la noche abierta, la sala no responde. */
+.root:is([data-busy], [data-locked]) .spot {
+  pointer-events: none;
+}
+
+.root[data-busy] .tag {
+  opacity: 0;
+}
+
+/* Encendido del monitor al final del vuelo: una franja de barrido que se abre y se apaga, una sola vez
+   (sin parpadeo repetido, WCAG 2.3.1). */
+.flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(to bottom, var(--cx-mist) 0 2px, var(--cx-sky) 2px 4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewport[data-power] .flash {
+    animation: power 380ms steps(5, end) 380ms forwards;
+  }
+}
+
+@keyframes power {
+  0% {
+    opacity: 0.8;
+    transform: scaleY(0.04);
+  }
+  40% {
+    opacity: 0.8;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+/* ── Controles: cruceta para caminar, vista inicial y pista ─────────────────────────────────────── */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.pad {
+  display: grid;
+  grid-template-areas:
+    '. forward .'
+    'left back right';
+  grid-template-columns: repeat(3, var(--target-min));
+  gap: var(--space-1);
+}
+
+.pad [data-pad='forward'] {
+  grid-area: forward;
+}
+.pad [data-pad='left'] {
+  grid-area: left;
+}
+.pad [data-pad='back'] {
+  grid-area: back;
+}
+.pad [data-pad='right'] {
+  grid-area: right;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tool {
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--cx-line);
+  border-radius: 0;
+  background: var(--cx-surface);
+  box-shadow: 0 var(--space-1) 0 var(--cx-night);
+  color: var(--cx-ink);
+  font: 700 var(--step-0) / 1 var(--font-mono);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pad .tool {
+  padding: 0;
+}
+
+.toolText {
+  font-size: var(--step--1);
+}
+
+.tool:active {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 var(--cx-night);
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--cx-raised);
+  }
+}
+
+.tool[aria-disabled='true'] {
+  border-color: var(--cx-line-soft);
+  color: var(--cx-dim);
+  cursor: default;
+}
+
+.tool[aria-disabled='true']:active {
+  translate: none;
+  box-shadow: 0 var(--space-1) 0 var(--cx-night);
+}
+
+.hint {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--cx-dim);
+  font: var(--step--1) / 1.45 var(--font-mono);
+}

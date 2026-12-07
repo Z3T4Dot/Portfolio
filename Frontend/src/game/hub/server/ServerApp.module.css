@@ -1,0 +1,381 @@
+/*
+ * Dirección del hub de 2026-10-19: ventana "Servidor" (srv-01). Vive dentro de .hub
+ * (hub.module.css): solo alias --cx-* y tokens del sitio, nunca un hex. Sin style inline (CSP): las
+ * barras de salud y carga son 20 celdas que se encienden por clase.
+ * Contraste sobre --cx-surface (#081a40): --cx-ink 17:1, --cx-dim 9.6:1, --cx-ok (#4cc38a) 7.7:1,
+ * --cx-lamp (#e3a33b) 7.8:1, --cx-threat (#ff9a90) 8.5:1. El color nunca va solo: cada estado lleva
+ * texto e icono (WCAG 1.4.1).
+ */
+.app {
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3);
+  color: var(--cx-ink);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+@container (min-width: 420px) {
+  .app {
+    padding: var(--space-4);
+  }
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.header {
+  margin: 0;
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+}
+
+.host {
+  color: var(--cx-ink);
+}
+
+/* Etiqueta de datos simulados (09 §1.4, regla 1: texto, no solo un icono). */
+.tag {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: 2px solid var(--cx-lamp);
+  color: var(--cx-lamp);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* --- Aviso de caída --- */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid var(--cx-threat);
+  background: var(--cx-bg);
+  box-shadow: 2px 2px 0 var(--cx-threat);
+}
+
+.bannerText {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+.bannerIcon {
+  margin-inline-end: var(--space-2);
+  color: var(--cx-threat);
+}
+
+/* --- Sin sistema todavía (instalación del rack, dirección de 2026-10-19) --- */
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid var(--cx-lamp);
+  background: var(--cx-bg);
+  box-shadow: 2px 2px 0 var(--cx-lamp);
+}
+
+.setupTitle {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+.setupIcon {
+  margin-inline-end: var(--space-2);
+  color: var(--cx-lamp);
+}
+
+.setupStep {
+  margin: 0;
+  color: var(--cx-dim);
+  overflow-wrap: anywhere;
+}
+
+.setupStep .mono {
+  color: var(--cx-ink);
+}
+
+/* --- Estado y acciones --- */
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@container (min-width: 560px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+}
+
+.state,
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.summary dt {
+  color: var(--cx-dim);
+}
+
+.summary dd {
+  margin: 0;
+}
+
+.status {
+  font-weight: 600;
+}
+
+.statusIcon,
+.serviceIcon {
+  display: inline-block;
+  inline-size: 1.25em;
+}
+
+.ok,
+.good {
+  color: var(--cx-ok);
+}
+
+.degraded,
+.warn {
+  color: var(--cx-lamp);
+}
+
+.down,
+.bad {
+  color: var(--cx-threat);
+}
+
+/* Barra de 20 celdas: el texto del valor va al lado; el color acompaña. */
+.meterRow {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 2.5rem;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.meterLabel {
+  color: var(--cx-dim);
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 2px solid var(--cx-line-soft);
+  background: var(--cx-bg);
+}
+
+.cell {
+  block-size: 10px;
+  background: var(--cx-raised);
+}
+
+.meter .lit {
+  background: currentColor;
+}
+
+.meterValue {
+  font-family: var(--font-mono);
+  text-align: end;
+}
+
+.subhead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.services {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service {
+  display: grid;
+  grid-template-columns: auto 3.5rem 4rem minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.service .mono {
+  color: var(--cx-ink);
+}
+
+.serviceState {
+  font-weight: 600;
+}
+
+.role {
+  overflow: hidden;
+  color: var(--cx-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group {
+  padding-block-end: var(--space-2);
+  border-block-end: 2px solid var(--cx-line-soft);
+}
+
+.group:last-child {
+  border-block-end: 0;
+}
+
+.groupTitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.groupNote {
+  margin: 0 0 var(--space-1);
+  color: var(--cx-lamp);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Botón de pixel art, como los de las apps: borde de 2 px y sombra dura de un "píxel". 44 px (03). */
+.button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--cx-line);
+  background: var(--cx-raised);
+  box-shadow: 2px 2px 0 var(--cx-bg);
+  color: var(--cx-ink);
+  font: inherit;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--cx-line-soft);
+}
+
+.button:active {
+  box-shadow: none;
+  translate: 2px 2px;
+}
+
+/* Acciones que pueden dañarlo: borde de amenaza (el texto del grupo ya lo avisa). */
+.risky {
+  border-color: var(--cx-threat);
+}
+
+.primary {
+  border-color: var(--cx-lamp-soft);
+  background: var(--cx-lamp);
+  color: var(--cx-bg);
+}
+
+.primary:hover {
+  background: var(--cx-lamp-soft);
+}
+
+/* --- Registro --- */
+
+.log {
+  padding-block-start: var(--space-2);
+  border-block-start: 2px solid var(--cx-line-soft);
+}
+
+.note {
+  margin: var(--space-1) 0 0;
+  color: var(--cx-dim);
+}
+
+.entries {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry p {
+  margin: 0;
+}
+
+.entryHead {
+  font-weight: 600;
+}
+
+.time {
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.why {
+  color: var(--cx-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active {
+    translate: none;
+  }
+}
+
+/* Colores forzados: las celdas encendidas toman el color del texto del sistema. */
+@media (forced-colors: active) {
+  .meter .lit {
+    background: CanvasText;
+  }
+
+  .cell {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Política de reinicio de cada unidad (autocuración). */
+.policy {
+  color: var(--cx-dim);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+/* Aviso de ataque en curso. */
+.attack {
+  color: var(--cx-lamp);
+}

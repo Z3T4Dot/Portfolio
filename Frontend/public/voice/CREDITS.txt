@@ -1,0 +1,24 @@
+Voz del PJ de Cyber Ops: créditos y licencias
+=============================================
+
+Los clips de esta carpeta (*.mp3) son voz sintética, generada con scripts/voice/ del repositorio
+(ver scripts/voice/README.md). No son la grabación ni el clon de la voz de ninguna persona.
+
+Modelo
+- Kokoro-82M v1.0, de hexgrad: https://huggingface.co/hexgrad/Kokoro-82M
+  Licencia: Apache License 2.0 (pesos y voces). Arquitectura: StyleTTS 2 (Li et al.) con ISTFTNet.
+  Según su ficha, entrenado solo con audio de dominio público, con licencias permisivas o sintético.
+- Voces del mismo repositorio, con la misma licencia:
+  - em_alex (español): la voz en español y el timbre en los dos idiomas.
+  - am_fenrir (inglés de EE. UU.): la prosodia del inglés.
+  Ninguna de las dos usa los datos CC BY que la ficha declara (Koniwa, japonés; SIWIS, francés).
+- Pesos en ONNX publicados por kokoro-onnx (thewh1teagle), release model-files-v1.0:
+  https://github.com/thewh1teagle/kokoro-onnx (código MIT; los pesos siguen siendo Apache-2.0).
+
+Herramientas (solo para generar; no se distribuyen)
+- kokoro-onnx (MIT) y ONNX Runtime (MIT): inferencia.
+- espeak-ng (GPL-3.0), vía espeakng-loader y phonemizer-fork: del texto a los fonemas.
+- NumPy y SciPy (BSD-3-Clause): susurro por LPC, ecualización, compresión y loudness (ITU-R BS.1770).
+- LAME (LGPL), vía lameenc: codificación MP3.
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

@@ -1,0 +1,87 @@
+/*
+ * Dirección del hub de Cyber Ops (2026-10-19): ortoedros de CSS 3D. El sólido mide --w × --h × --d u
+ * (--u: un píxel de la ilustración, lo define HubScene) y su esquina mínima está en (--x, --y, --z); lo
+ * ponen las reglas [data-solid] de Room.module.css. Cada cara es un <div> centrado en el sólido, girado
+ * hacia afuera y empujado media medida: frente (+z), atrás (−z), izquierda (−x), derecha (+x), arriba
+ * (−y) y abajo (+y). Solo se ve de frente (backface-visibility), así no hay caras peleando por el mismo
+ * píxel. Tintas: --c y sus variantes por cara, con sombreado por defecto (arriba más claro, lados y abajo
+ * más oscuros) y un filo tenue que marca la arista, en tokens --cx-*.
+ */
+.solid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: calc(var(--w) * var(--u));
+  block-size: calc(var(--h) * var(--u));
+  transform-style: preserve-3d;
+  translate: calc(var(--x) * var(--u)) calc(var(--y) * var(--u)) calc((var(--z) + var(--d) / 2) * var(--u));
+}
+
+.group {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: 0;
+  block-size: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 0 0;
+  translate: calc(var(--gx) * var(--u)) calc(var(--gy) * var(--u)) calc(var(--gz) * var(--u));
+}
+
+.face {
+  position: absolute;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 calc(0.35 * var(--u)) color-mix(in srgb, var(--cx-night) 40%, transparent);
+}
+
+.front,
+.back {
+  inset: 0;
+}
+
+.front {
+  background: var(--c-front, var(--c));
+  transform: translateZ(calc(var(--d) / 2 * var(--u)));
+}
+
+.back {
+  background: var(--c-back, var(--c));
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2 * var(--u)));
+}
+
+.left,
+.right {
+  top: 0;
+  left: calc((var(--w) - var(--d)) / 2 * var(--u));
+  inline-size: calc(var(--d) * var(--u));
+  block-size: 100%;
+}
+
+.left {
+  background: var(--c-left, var(--c-side, color-mix(in srgb, var(--c) 78%, var(--cx-night))));
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2 * var(--u)));
+}
+
+.right {
+  background: var(--c-right, var(--c-side, color-mix(in srgb, var(--c) 64%, var(--cx-night))));
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 * var(--u)));
+}
+
+.top,
+.bottom {
+  top: calc((var(--h) - var(--d)) / 2 * var(--u));
+  left: 0;
+  inline-size: 100%;
+  block-size: calc(var(--d) * var(--u));
+}
+
+.top {
+  background: var(--c-top, color-mix(in srgb, var(--c) 84%, var(--cx-white)));
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 * var(--u)));
+}
+
+.bottom {
+  background: var(--c-bottom, color-mix(in srgb, var(--c) 52%, var(--cx-night)));
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 * var(--u)));
+}
