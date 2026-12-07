@@ -1,0 +1,165 @@
+/* Blueprint 03 §Grid y layout (página estándar: prosa a la izquierda, 68ch como máximo), §Tipografía
+   (texto de 17px a 1.6; h2 al ancho 112 %), §Espaciado (las partes se separan con espacio, no con
+   cajas; --line solo entre elementos de una lista) y "Qué evitar" (sin numeración decorativa ni
+   metadatos unidos con " · "). Dirección M1 Cianotipo: la regla lateral marca la parte que importa, como
+   una nota en el margen de un plano. Solo tokens. */
+.essay {
+  display: grid;
+  gap: var(--space-7);
+}
+
+/* Datos del ensayo entre dos líneas, como el cajetín de un plano: pares etiqueta/valor. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  max-inline-size: var(--measure);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--line);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+.meta div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.meta dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.meta dd {
+  margin: 0;
+}
+
+.part {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: var(--measure);
+  min-inline-size: 0;
+}
+
+.partTitle {
+  font-size: var(--step-2);
+}
+
+.part p > code {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+/* "Cuándo estaría equivocada" (02): una regla lateral con el borde de los controles (≥ 3:1). */
+.counter {
+  padding-inline-start: var(--space-5);
+  border-inline-start: 2px solid var(--line-ui);
+}
+
+.backing {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+}
+
+.backingTitle {
+  font-size: var(--step-0);
+}
+
+.backingList {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.backingList li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.backingList li:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.kind {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-secondary);
+}
+
+/* "ADR-0007" no se parte en el guion al final de una línea. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.closing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  max-inline-size: var(--measure);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--line);
+}
+
+@media (min-width: 768px) {
+  .backingList li {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .essay {
+    gap: var(--space-8);
+  }
+}
+
+/* 03 §Grid y layout: desde 1280px, el texto en las columnas 1–8 y las notas en 10–12. Los datos del
+   ensayo pasan al margen como el cajetín de un plano y lo acompañan fijos mientras se lee. */
+@media (min-width: 1280px) {
+  .essay {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .essay > * {
+    grid-column: 1 / span 8;
+  }
+
+  /* Filas 2–6: las cuatro partes y el cierre. */
+  .essay > .facts {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-5));
+    grid-column: 10 / -1;
+    grid-row: 2 / span 5;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: var(--space-4);
+  }
+
+  .meta {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .meta div {
+    display: grid;
+    gap: var(--space-1);
+  }
+}
