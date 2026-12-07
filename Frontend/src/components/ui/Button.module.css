@@ -1,26 +1,77 @@
-/* Blueprint 03 §Componentes visuales (Button) y §Microinteracciones (botón: cambio de fondo, 120ms;
-   enlace: el subrayado de base.css). Objetivo táctil de 44px en acciones principales. */
+/* Blueprint 03 §Componentes visuales (Button) y §Microinteracciones. Dirección M1 Cianotipo:
+   rectángulos de borde de 2px con la flecha de llamada del plano (una máscara de public/blueprint/,
+   sin data: URIs por la CSP). Principal lleno con --ink; secundario solo con el contorno. Objetivo
+   táctil de 44px.
+   Hover: el color nuevo entra barriendo desde la izquierda (background-size 0 → 100 %, 200ms); el
+   texto no cambia, así el contraste vale en cada cuadro. Hover y foco: la flecha avanza 4px. Al
+   presionar, el botón baja 1px. Con "reducir movimiento" base.css deja todo instantáneo: el estado
+   lo dicen el color y el anillo de foco, no el movimiento. */
 .primary,
 .secondary {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--target-min);
-}
-
-.primary {
-  padding-inline: var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 600;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 52px;
+  padding-inline: 22px;
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-s);
+  background-repeat: no-repeat;
+  background-position: left;
+  background-size: 0% 100%;
+  font-weight: 700;
+  line-height: 1.2;
   text-decoration: none;
-  transition: background-color var(--duration-press) var(--ease);
+  transition:
+    background-size var(--duration-expand) var(--ease),
+    translate var(--duration-press) var(--ease);
 }
 
-.primary:hover {
-  background: var(--accent);
+.primary::after,
+.secondary::after {
+  content: '';
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  background: currentColor;
+  mask: url('/blueprint/arrow.svg') center / contain no-repeat;
+  transition: translate var(--duration-quick) var(--ease);
 }
 
-.primary:active {
-  background: var(--ink);
+/* El borde es transparente sobre su propio fondo (se ve --ink): el barrido cubre también el borde. */
+.primary {
+  border-color: transparent;
+  background-color: var(--ink);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-origin: border-box;
+  color: var(--paper);
+}
+
+.secondary {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--accent-wash), var(--accent-wash));
+  color: var(--ink);
+}
+
+/* Solo con puntero real: en táctil el hover queda pegado después del toque. */
+@media (hover: hover) {
+  .primary:hover,
+  .secondary:hover {
+    background-size: 100% 100%;
+  }
+
+  .primary:hover::after,
+  .secondary:hover::after {
+    translate: 4px 0;
+  }
+}
+
+.primary:focus-visible::after,
+.secondary:focus-visible::after {
+  translate: 4px 0;
+}
+
+.primary:active,
+.secondary:active {
+  translate: 0 1px;
 }

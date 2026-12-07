@@ -1,0 +1,86 @@
+/*
+ * Parche fijo abajo al centro: una elipse de vidrio (desenfoque y tinte de --paper) que sube desde el
+ * borde inferior, con la retícula del plano en --line-ui recortada por un grano que la desintegra hacia
+ * arriba (public/blueprint/grid.svg y dissolve.svg). Angosto (≈ 4 módulos de la retícula): el contenido
+ * de los lados queda libre. Solo la flecha recibe clics.
+ */
+.dock {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  z-index: 9;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  inline-size: min(220px, 56vw);
+  block-size: var(--fog-height);
+  padding-block-end: var(--space-4);
+  translate: -50% 0;
+  pointer-events: none;
+  /* Queda quieta en el cambio de ruta (base.css): es de la mesa, no de la hoja. */
+  view-transition-name: scroll-dock;
+}
+
+.dock > button {
+  pointer-events: auto;
+}
+
+.patch,
+.blur,
+.tint,
+.blueprint {
+  position: absolute;
+  inset: 0;
+}
+
+/* La elipse: llena abajo al centro y se desvanece hacia arriba y hacia los lados. */
+.patch {
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, black 30%, transparent 100%);
+}
+
+.blur {
+  backdrop-filter: blur(8px) saturate(140%);
+}
+
+/* Tinte leve: las hojas alternan papel y cianotipo, y un tinte fuerte de la mesa las mancharía. */
+.tint {
+  background: linear-gradient(to top, color-mix(in srgb, var(--paper) 30%, transparent), transparent);
+}
+
+.blueprint {
+  background: var(--line-ui);
+  opacity: 0.7;
+  mask-image: url('/blueprint/grid.svg'), url('/blueprint/dissolve.svg');
+  mask-size:
+    60px 60px,
+    300px 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-position:
+    50% 0,
+    50% 100%;
+  mask-composite: intersect;
+}
+
+/* La retícula sube con el scroll de la página; el grano que la recorta queda fijo. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .blueprint {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes drift {
+  to {
+    mask-position:
+      50% -600px,
+      50% 100%;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .blur {
+    display: none;
+  }
+}

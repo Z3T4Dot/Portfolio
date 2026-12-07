@@ -6,7 +6,7 @@
   block-size: var(--target-min);
   padding: 0;
   border: 1px solid var(--line-ui);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--ink);
   cursor: pointer;

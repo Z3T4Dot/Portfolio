@@ -2,22 +2,28 @@
 // ruta ni entrada en el sitemap. El filtro se prueba con el fixture, que es un draft.
 import { describe, expect, it } from 'vitest'
 import { meta as draftFixture } from '../../content/__fixtures__/projects/fixture-case/meta'
+import { adrs } from '../../content/adrs'
+import { essays } from '../../content/judgment'
 import { allProjects, projects } from '../../content/projects'
-import type { CaseStudyMeta } from '../../content/schema'
+import type { CaseStudyMeta, Publication } from '../../content/schema'
 import { LOCALES, PAGE_IDS } from '../../i18n'
-import { NOT_FOUND_PATHS, draftPreviewPaths, prerenderPaths, sitePages } from '../site-pages'
+import { NOT_FOUND_PATHS, draftPreviewPaths, prerenderPaths, sitePages, type DatedEntry } from '../site-pages'
 import { renderRobots, renderSitemap, sitemapEntries } from '../sitemap'
 
 const ORIGIN = 'https://example.test'
 const published: CaseStudyMeta = { ...structuredClone(draftFixture), slug: 'published-case', publication: 'published' }
+const essay = (slug: string, publication: Publication): DatedEntry => ({ slug, publication, updatedAt: '2026-10-20' })
+const adr = essay
+const none = { essays: [], adrs: [] }
 
 describe('prerenderPaths', () => {
   const paths = prerenderPaths()
 
   it('incluye `/`, cada página fija × idioma y las 404', () => {
     expect(paths[0]).toBe('/')
-    for (const locale of LOCALES) expect(paths).toContain(`/${locale}/cyber-ops/firewall/`)
-    expect(paths).toHaveLength(1 + PAGE_IDS.length * LOCALES.length + projects.length * LOCALES.length + 3)
+    for (const locale of LOCALES) expect(paths).toContain(`/${locale}/cyber-ops/`)
+    const details = projects.length + essays.length + adrs.length
+    expect(paths).toHaveLength(1 + PAGE_IDS.length * LOCALES.length + details * LOCALES.length + 3)
     expect(NOT_FOUND_PATHS).toEqual(['/404/', '/es/404/', '/en/404/'])
   })
 
@@ -32,6 +38,16 @@ describe('prerenderPaths', () => {
     expect(page?.paths).toEqual({ es: '/es/work/published-case/', en: '/en/work/published-case/' })
     expect(page?.lastmod).toBe(published.updatedAt)
   })
+
+  it('genera las páginas de ensayos y ADRs publicados (02: /judgment/:slug y /architecture/decisions/:slug)', () => {
+    const pages = sitePages([], { essays: [essay('una-tesis', 'published')], adrs: [adr('0001', 'published')] })
+    expect(pages.find((entry) => entry.routeId === 'essay')?.paths).toEqual({
+      es: '/es/judgment/una-tesis/',
+      en: '/en/judgment/una-tesis/',
+    })
+    expect(pages.find((entry) => entry.routeId === 'adr')?.paths.en).toBe('/en/architecture/decisions/0001/')
+    expect(pages.find((entry) => entry.routeId === 'adr')?.lastmod).toBe('2026-10-20')
+  })
 })
 
 describe('un draft no es alcanzable (05, verificación 10)', () => {
@@ -45,8 +61,19 @@ describe('un draft no es alcanzable (05, verificación 10)', () => {
     expect(paths).toContain('/es/work/published-case/')
   })
 
+  it('lo mismo para ensayos y ADRs en borrador', () => {
+    const paths = prerenderPaths([], { essays: [essay('borrador', 'draft')], adrs: [adr('0099', 'draft')] })
+    expect(paths.filter((path) => path.includes('borrador') || path.includes('0099'))).toEqual([])
+    expect(draftPreviewPaths([], { essays: [essay('borrador', 'draft')], adrs: [adr('0099', 'draft')] })).toEqual([
+      '/es/judgment/borrador/',
+      '/en/judgment/borrador/',
+      '/es/architecture/decisions/0099/',
+      '/en/architecture/decisions/0099/',
+    ])
+  })
+
   it('el sitemap no lo lista', () => {
-    const xml = renderSitemap(sitemapEntries(sitePages([draftFixture, published]), ORIGIN))
+    const xml = renderSitemap(sitemapEntries(sitePages([draftFixture, published], none), ORIGIN))
     expect(xml).not.toContain(draftFixture.slug)
     expect(xml).toContain(`${ORIGIN}/en/work/published-case/`)
   })
@@ -67,7 +94,7 @@ describe('un draft no es alcanzable (05, verificación 10)', () => {
 })
 
 describe('sitemap.xml y robots.txt (12)', () => {
-  const entries = sitemapEntries(sitePages([published]), ORIGIN)
+  const entries = sitemapEntries(sitePages([published], none), ORIGIN)
   const xml = renderSitemap(entries)
 
   it('una entrada por URL y por idioma, más `/`', () => {

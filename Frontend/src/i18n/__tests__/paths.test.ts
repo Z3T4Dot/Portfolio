@@ -7,12 +7,14 @@ describe('href: forma canónica (12)', () => {
     expect(href('home', 'es')).toBe('/es/')
     expect(href('work', 'en')).toBe('/en/work/')
     expect(href('securityLab', 'es')).toBe('/es/security/wazuh-soc-lab/')
-    expect(href('cyberOpsEnding', 'en')).toBe('/en/cyber-ops/ending/')
+    expect(href('cyberOpsHub', 'en')).toBe('/en/cyber-ops/')
     for (const page of PAGE_IDS) expect(href(page, 'es')).toMatch(/^\/es\/([a-z0-9-]+\/)*$/)
   })
 
-  it('casos de estudio bajo /work/<slug>/', () => {
+  it('detalle: casos bajo /work/<slug>/, ensayos bajo /judgment/<slug>/ y ADRs bajo /architecture/decisions/<slug>/', () => {
     expect(href('case', 'en', { slug: 'quantum' })).toBe('/en/work/quantum/')
+    expect(href('essay', 'es', { slug: 'una-tesis' })).toBe('/es/judgment/una-tesis/')
+    expect(href('adr', 'en', { slug: '0001' })).toBe('/en/architecture/decisions/0001/')
   })
 
   it('cubre todas las páginas fijas de 02, sin repetir segmentos', () => {

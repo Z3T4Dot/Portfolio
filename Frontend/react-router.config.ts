@@ -2,6 +2,8 @@
 // prerender en build, sin runtime de servidor, y la app en src/. 05 (un draft se desarrolla y se
 // prueba): la vista previa de `npm run dev` agrega las páginas de los casos draft.
 import type { Config } from '@react-router/dev/config'
+import { allAdrs } from './src/content/adrs'
+import { allEssays } from './src/content/judgment'
 import { allProjects } from './src/content/projects'
 import { SHOW_DRAFTS } from './src/env'
 import { draftPreviewPaths, prerenderPaths } from './src/seo/site-pages'
@@ -24,6 +26,6 @@ export default {
     }
     // Con ssr:false, React Router valida también en dev que la ruta de un caso (con loader) tenga
     // paths. SHOW_DRAFTS es `false` en cualquier build, así que los draft nunca se prerenderizan.
-    return SHOW_DRAFTS ? [...table, ...draftPreviewPaths(allProjects)] : table
+    return SHOW_DRAFTS ? [...table, ...draftPreviewPaths(allProjects, { essays: allEssays, adrs: allAdrs })] : table
   },
 } satisfies Config

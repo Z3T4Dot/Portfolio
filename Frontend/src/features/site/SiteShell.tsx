@@ -1,6 +1,6 @@
 // Blueprint 03 §Accesibilidad (landmarks header, nav, main y footer; skip link) y 02 §Navegación:
 // estructura global de cada página.
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { SkipLink } from '../../components/ui/SkipLink'
 import { useLocale } from '../../i18n'
 import { SiteFooter } from './SiteFooter'
@@ -20,6 +20,12 @@ interface SiteShellProps {
 
 export function SiteShell({ staticPage = false, children }: SiteShellProps) {
   const { t } = useLocale()
+  // Cambio de ruta (route-transition.ts): se instala después de hidratar, en un chunk aparte.
+  useEffect(() => {
+    void import('./route-transition').then((module) => {
+      module.install()
+    })
+  }, [])
   return (
     <>
       <SkipLink target={MAIN_ID}>{t('a11y.skipToContent')}</SkipLink>

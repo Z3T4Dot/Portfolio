@@ -21,10 +21,15 @@ export function ThemeToggle() {
         chooseTheme(next)
       }}
     >
-      {/* Medio círculo: el mismo ícono en ambos temas; la acción la nombra el aria-label. */}
+      {/* Cuadro rayado (M1: cianotipo o copia diazo): el mismo ícono en ambos temas; la acción la
+          nombra el aria-label. */}
       <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" />
+        <path
+          d="M3.5 3.5h17v17h-17zM3.5 20.5l17-17M8 20.5L20.5 8M12.5 20.5l8-8M17 20.5l3.5-3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
       </svg>
     </button>
   )

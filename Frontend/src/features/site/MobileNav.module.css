@@ -19,7 +19,7 @@
   min-block-size: var(--target-min);
   padding-inline: var(--space-4);
   border: 1px solid var(--line-ui);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--ink);
   font-size: var(--step--1);

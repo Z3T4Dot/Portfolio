@@ -63,6 +63,9 @@ export function renderHeaders({ pages, https, indexable }: HeadersInput): Header
   }
   lines.push('/assets/*', '  Cache-Control: public, max-age=31536000, immutable', '')
   rules++
+  // Los susurros del PJ (public/voice/, scripts/voice/): el nombre lleva la huella del contenido.
+  lines.push('/voice/*', '  Cache-Control: public, max-age=31536000, immutable', '')
+  rules++
   return { text: lines.join('\n'), rules, longestLine: Math.max(...lines.map((line) => line.length)) }
 }
 

@@ -16,6 +16,7 @@ export const es = {
     about: 'Sobre mí',
     contact: 'Contacto',
     cyberOps: 'Cyber Ops',
+    securityLab: 'Security Lab (Wazuh)',
     architecture: 'Cómo está hecho este sitio',
   },
   language: {
@@ -34,7 +35,7 @@ export const es = {
   pages: {
     home: {
       description:
-        'Portafolio de Cesar Acosta, desarrollador de software: casos de estudio, un laboratorio de seguridad, ensayos de criterio y cómo está hecho este sitio.',
+        'Portafolio de Cesar Acosta, desarrollador de software: Cyber Ops, un juego de seguridad simulado; el laboratorio real, casos de estudio y ensayos de criterio.',
     },
     work: {
       title: 'Casos de estudio',
@@ -59,27 +60,7 @@ export const es = {
     cyberOpsHub: {
       title: 'Cyber Ops: un juego de seguridad',
       description:
-        'Cyber Ops es un juego de seguridad en el navegador: misiones cortas sobre firewall, detección y recuperación, todas con datos simulados.',
-    },
-    cyberOpsFirewall: {
-      title: 'Cyber Ops · Misión 01: Firewall',
-      description:
-        'Misión de Cyber Ops sobre firewall: revisar el tráfico que llega a un sistema ficticio y bloquear la entrada que no se valida. Datos simulados.',
-    },
-    cyberOpsDetection: {
-      title: 'Cyber Ops · Misión 02: Detección',
-      description:
-        'Misión de Cyber Ops sobre detección: encontrar una intrusión en los registros de un sistema ficticio e investigarla. Datos simulados.',
-    },
-    cyberOpsRecovery: {
-      title: 'Cyber Ops · Misión 03: Recuperación',
-      description:
-        'Misión de Cyber Ops sobre recuperación: un servicio ficticio cae por un cambio razonable y hay que diagnosticarlo y recuperarlo. Datos simulados.',
-    },
-    cyberOpsEnding: {
-      title: 'Cyber Ops: cierre',
-      description:
-        'Cierre de Cyber Ops: qué muestra cada misión sobre cómo fallan los sistemas y dónde ver el trabajo real, en el laboratorio y en los casos.',
+        'Cyber Ops es el juego de seguridad que construí: endureces y operas tu propio servidor, detectas incidentes, respondes y lo recuperas. Todo es simulado.',
     },
     about: {
       title: 'Sobre mí',
@@ -208,6 +189,9 @@ export const es = {
     hint: 'Pasa el puntero, enfoca o toca un componente para ver qué hace.',
     edge: 'De {from} a {to}',
     note: 'Redibujado a nivel lógico, sin infraestructura identificable.',
+    // Botón del recorrido automático (WCAG 2.2.2): nombra la acción que hará.
+    tourPause: 'Pausar recorrido',
+    tourPlay: 'Reanudar recorrido',
     // Una etiqueta por DiagramNodeKind (content/schema.ts); un test de tipos verifica que coincidan.
     kinds: {
       client: 'Cliente',
@@ -237,6 +221,11 @@ export const es = {
     label: 'Enlaces del sitio',
     updated: 'Actualizado el {date}',
   },
+  // Flecha fija abajo al centro (L1 por zonas): baja a la siguiente zona o una pantalla; al final, sube.
+  scroll: {
+    down: 'Bajar',
+    top: 'Volver arriba',
+  },
   // Los cuatro pilares (01). Un test de tipos verifica que coincidan con Pillar de content/schema.ts.
   pillars: {
     engineering: 'Ingeniería',
@@ -244,17 +233,19 @@ export const es = {
     leadership: 'Liderazgo técnico',
     'business-systems': 'Sistemas de negocio',
   },
-  // Home (02 §Home, bloques 1–6; CTAs de 02 §CTAs, sin flechas). Cyber Ops: 09 §10.1, sin duración.
+  // Home (02 §Home, bloques 1–6; CTAs de 02 §CTAs, sin flechas). Desde el 2026-10-19 Cyber Ops es el
+  // CTA secundario del inicio y el Security Lab, el segundo de la hoja de seguridad. La prosa de esa
+  // hoja vive en content/home/copy.ts: llega con los datos del loader y no pesa en el JS de Home.
   home: {
     ctaWork: 'Ver casos',
     ctaLab: 'Explorar el Security Lab',
     featured: 'Trabajo seleccionado',
     thinking: 'Cómo pienso',
     thinkingMore: 'Leer los ensayos',
-    cyberOpsBody:
-      'Un juego corto sobre cómo fallan los sistemas. Cada misión muestra un modo de falla: una entrada que no se valida, una intrusión que hay que encontrar en los registros y un servicio que cae por un cambio razonable. Todos los datos son simulados.',
     cyberOpsCta: 'Jugar Cyber Ops',
     contactCta: 'Ir a la página de contacto',
+    // Hojas del caso destacado (M1 Cianotipo). {title} es el nombre del caso.
+    caseCta: 'Leer el caso de {title}',
   },
   timeline: {
     title: 'Trayectoria',

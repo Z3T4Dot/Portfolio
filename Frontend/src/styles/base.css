@@ -21,6 +21,8 @@ html {
   interpolate-size: allow-keywords;
   /* El header fijo no tapa el elemento enfocado ni el destino de un ancla (03, WCAG 2.4.11) */
   scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
+  /* Abajo, la flecha fija del centro (M1 por hojas). */
+  scroll-padding-block-end: var(--dock-height);
 }
 
 body {
@@ -164,11 +166,125 @@ a:hover {
 
 /* Skip link: en su CSS Module (components/ui/SkipLink.module.css) */
 
-/* Cambio de ruta: crossfade con View Transitions donde haya soporte (03, 150ms) */
+/*
+ * Cambio de ruta con View Transitions donde haya soporte (dirección de 2026-10-19: crossfade, elemento
+ * compartido, magnificación y desenfoque; --duration-route en total, con --ease y sin rebote). El header
+ * fijo y la flecha de abajo quedan quietos.
+ * - Crossfade con desenfoque: las dos hojas se superponen; la saliente se apaga y se desenfoca mientras
+ *   la entrante aparece y se enfoca.
+ * - Magnificación: entrar a una ruta más honda (Home → página → caso) acerca la hoja desde donde se hizo
+ *   clic; volver la aleja. Entre páginas del mismo nivel no hay zoom. Lo decide route-transition.ts
+ *   (data-vt y --vt-x/--vt-y en <html>).
+ * - Elemento compartido: el h1 de la página viaja y cambia de tamaño hasta el h1 de la nueva
+ *   (page-title); la trayectoria de Home viaja a la de About (timeline-title).
+ * Con movimiento reducido no hay transición (abajo).
+ */
+::view-transition {
+  /* El hueco entre hojas es papel del tema, no el lienzo del navegador */
+  background-color: var(--paper);
+}
+
+/* El header y la flecha fija de abajo (scroll-dock) no se mueven: son la mesa, no la hoja. */
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-group(scroll-dock),
+::view-transition-old(scroll-dock),
+::view-transition-new(scroll-dock) {
+  animation: none;
+}
+
+/* Sin las imágenes viejas: el panel del menú móvil abierto no queda flotando, ni la flecha doble */
+::view-transition-old(site-header),
+::view-transition-old(scroll-dock) {
+  display: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--duration-quick);
+  --vt-zoom: 1;
+  transform-origin: var(--vt-x, 50%) var(--vt-y, 50%);
+}
+
+/* Más hondo: la hoja actual se acerca y la nueva llega desde un poco más lejos. Volver: al revés. */
+:root[data-vt='in']::view-transition-old(root),
+:root[data-vt='out']::view-transition-new(root) {
+  --vt-zoom: 1.06;
+}
+
+:root[data-vt='in']::view-transition-new(root),
+:root[data-vt='out']::view-transition-old(root) {
+  --vt-zoom: 0.96;
+}
+
+::view-transition-old(root) {
+  animation: vt-leave calc(var(--duration-route) * 0.75) var(--ease) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-enter var(--duration-route) var(--ease) both;
+}
+
+/* El título viaja (lo mueve y escala el grupo) mientras su texto viejo y el nuevo se cruzan. */
+::view-transition-group(page-title),
+::view-transition-group(timeline-title) {
+  animation-duration: var(--duration-route);
   animation-timing-function: var(--ease);
+}
+
+::view-transition-old(page-title),
+::view-transition-old(timeline-title) {
+  animation: vt-title-leave calc(var(--duration-route) * 0.6) var(--ease) both;
+}
+
+::view-transition-new(page-title),
+::view-transition-new(timeline-title) {
+  animation: vt-title-enter var(--duration-route) var(--ease) both;
+}
+
+@keyframes vt-leave {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(var(--vt-zoom));
+  }
+}
+
+@keyframes vt-enter {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(var(--vt-zoom));
+  }
+}
+
+@keyframes vt-title-leave {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes vt-title-enter {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+/* Elementos compartidos entre rutas (los h1 llevan page-title en su propio CSS). */
+#home-timeline,
+#about-timeline {
+  view-transition-name: timeline-title;
+}
+
+[data-vt-src] {
+  view-transition-name: page-title;
+}
+
+/* El h1 que quedó fuera de pantalla no viaja: lo reemplaza el título de la sección del enlace. */
+main h1[data-vt-off] {
+  view-transition-name: none;
 }
 
 /*

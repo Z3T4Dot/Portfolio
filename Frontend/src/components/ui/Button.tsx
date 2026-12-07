@@ -1,5 +1,6 @@
-// Blueprint 03 §Componentes visuales (Button: principal en pill, --ink sobre --paper; secundario como
-// texto subrayado) y 02 §CTAs (el texto dice exactamente lo que pasa, sin flechas decorativas).
+// Blueprint 03 §Componentes visuales (Button: principal --ink sobre --paper; secundario con contorno) y
+// 02 §CTAs (el texto dice exactamente lo que pasa). Dirección M1 Cianotipo: rectángulos con la flecha de
+// llamada del plano, que es dibujo (CSS) y no texto.
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import styles from './Button.module.css'

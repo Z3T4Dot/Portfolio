@@ -26,6 +26,9 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['src/**/*.test.tsx'],
           setupFiles: ['./tests/setup-dom.ts'],
+          // Con la suite completa en paralelo (y un servidor de desarrollo abierto), los recorridos largos
+          // del hub superan los 5 s por defecto sin estar rotos: margen, no espera.
+          testTimeout: 15_000,
         },
       },
     ],

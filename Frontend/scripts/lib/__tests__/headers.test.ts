@@ -42,9 +42,10 @@ describe('renderHeaders', () => {
     expect(rule(file.text, '/')[1]).toContain("'sha256-redireccion'")
   })
 
-  it('cuenta las reglas: /*, una por página y /assets/*', () => {
-    expect(file.rules).toBe(4)
+  it('cuenta las reglas: /*, una por página, /assets/* y /voice/* (nombres con huella: caché larga)', () => {
+    expect(file.rules).toBe(5)
     expect(rule(file.text, '/assets/*')).toContain('  Cache-Control: public, max-age=31536000, immutable')
+    expect(rule(file.text, '/voice/*')).toContain('  Cache-Control: public, max-age=31536000, immutable')
   })
 
   it('al lanzar (indexable) desaparece el noindex', () => {

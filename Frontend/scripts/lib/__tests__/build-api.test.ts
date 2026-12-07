@@ -13,13 +13,12 @@ import { flatMessages } from '../../../src/i18n/translate'
 import { draftEntities } from '../build-api'
 
 describe('draftEntities', () => {
-  it('cubre casos, Selected Work, ensayos y etapas del timeline', () => {
+  it('cubre casos, Selected Work, ensayos, ADRs y etapas del timeline', () => {
     const drafts = draftEntities({
       projects: [fixtureCase],
       selectedWork: [],
-      essays: [
-        { slug: 'ensayo', publication: 'draft', title: { es: 'Título', en: 'Title' }, thesis: { es: 't', en: 't' } },
-      ],
+      essays: [{ slug: 'ensayo', publication: 'draft', title: { es: 'Título', en: 'Title' } }],
+      adrs: [{ slug: '0099', publication: 'draft', title: { es: 'Decisión', en: 'Decision' } }],
       timeline: [
         {
           slug: 'etapa',
@@ -51,7 +50,12 @@ describe('draftEntities', () => {
           fixtureCase.description.en,
         ],
       },
-      { label: 'essay ensayo', paths: [], markers: ['Título', 'Title'] },
+      { label: 'essay ensayo', paths: ['/es/judgment/ensayo/', '/en/judgment/ensayo/'], markers: ['Título', 'Title'] },
+      {
+        label: 'adr 0099',
+        paths: ['/es/architecture/decisions/0099/', '/en/architecture/decisions/0099/'],
+        markers: ['Decisión', 'Decision'],
+      },
       { label: 'timeline etapa', paths: [], markers: ['Producto', 'Resumen', 'Summary'] },
     ])
   })

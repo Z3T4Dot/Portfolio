@@ -3,13 +3,23 @@
 import type { MetaDescriptor } from 'react-router'
 import { site } from '../content/site'
 import { SITE_URL } from '../env'
-import { DEFAULT_LOCALE, LOCALES, createT, href, isLocale, perLocale, type Locale, type PageId } from '../i18n'
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  createT,
+  href,
+  isLocale,
+  perLocale,
+  type DetailId,
+  type Locale,
+  type PageId,
+} from '../i18n'
 import { INDEXABLE } from './indexing'
 
 export type OgType = 'website' | 'article' | 'profile'
 
 /** Ruta a describir: una página fija o una de detalle con su slug. */
-export type MetaTarget = { routeId: PageId } | { routeId: 'case'; slug: string }
+export type MetaTarget = { routeId: PageId } | { routeId: DetailId; slug: string }
 
 export interface MetaInput {
   target: MetaTarget
@@ -37,8 +47,8 @@ export function absoluteUrl(pathname: string, siteUrl = SITE_URL): string {
 }
 
 export function pathsOf(target: MetaTarget): Record<Locale, string> {
-  return target.routeId === 'case'
-    ? perLocale((locale) => href('case', locale, { slug: target.slug }))
+  return 'slug' in target
+    ? perLocale((locale) => href(target.routeId, locale, { slug: target.slug }))
     : perLocale((locale) => href(target.routeId, locale))
 }
 

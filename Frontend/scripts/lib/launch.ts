@@ -35,13 +35,27 @@ export function devMarkerLeaks(texts: ReadonlyMap<string, string>): string[] {
 
 /**
  * En un build de lanzamiento, cada dato de contacto pendiente es un problema, y un CV declarado debe
- * existir como archivo del build (`/cv/x.pdf` → `cv/x.pdf`). Fuera del lanzamiento no reporta nada.
+ * existir como archivo del build (`/cv/x.pdf` → `cv/x.pdf`). `others` suma otros datos que pueden ser
+ * `Pending` fuera del contacto (el enlace al repositorio en /architecture), con la ruta de su archivo.
+ * Fuera del lanzamiento no reporta nada.
  */
-export function launchProblems(contact: ContactMeta, files: readonly string[], launch: boolean): string[] {
+export function launchProblems(
+  contact: ContactMeta,
+  files: readonly string[],
+  launch: boolean,
+  others: ReadonlyArray<{ name: string; value: unknown; file: string }> = [],
+): string[] {
   if (!launch) return []
-  const pending = pendingFields(contact, 'contact').map(
-    ({ path, note }) => `lanzamiento: ${path} sigue pendiente (${note}); complétalo en src/content/site.ts`,
-  )
+  const pending = [
+    ...pendingFields(contact, 'contact').map(
+      ({ path, note }) => `lanzamiento: ${path} sigue pendiente (${note}); complétalo en src/content/site.ts`,
+    ),
+    ...others.flatMap(({ name, value, file }) =>
+      pendingFields(value, name).map(
+        ({ path, note }) => `lanzamiento: ${path} sigue pendiente (${note}); complétalo en ${file}`,
+      ),
+    ),
+  ]
   const missing = Object.entries(contact.cv).flatMap(([locale, value]) => {
     if (isPending(value)) return []
     const file = value.replace(/^\//, '')

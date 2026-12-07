@@ -1,7 +1,11 @@
-/* Blueprint 03: separación con espacio y una línea --line; alineado a la izquierda. */
+/*
+ * Blueprint 03 (separación con espacio y una línea; alineado a la izquierda). Dirección M1 Cianotipo:
+ * el pie de la mesa de dibujo, bajo la última hoja, con la línea de --line-ui de los controles. Abajo
+ * deja sitio para la flecha fija del centro.
+ */
 .footer {
-  margin-block-start: var(--space-9);
-  border-block-start: 1px solid var(--line);
+  margin-block-start: var(--space-8);
+  border-block-start: 2px solid var(--line-ui);
 }
 
 .inner {
@@ -9,15 +13,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-6);
-  max-inline-size: var(--container-max);
+  max-inline-size: 1600px;
   margin-inline: auto;
-  padding: var(--space-6) var(--gutter) var(--space-7);
+  padding: var(--space-5) var(--gutter) calc(var(--dock-height) + var(--space-4));
 }
 
 .list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-4);
+  gap: 0 var(--space-5);
   padding: 0;
   list-style: none;
 }
@@ -26,17 +30,19 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--target-min);
-  color: var(--muted);
+  color: var(--ink);
   font-size: var(--step--1);
+  font-weight: 600;
 }
 
 .link:hover,
 .link[aria-current] {
-  color: var(--ink);
+  text-decoration-thickness: 2px;
 }
 
 .updated {
   color: var(--muted);
   font-size: var(--step--1);
+  font-stretch: 87.5%;
   line-height: var(--leading-secondary);
 }

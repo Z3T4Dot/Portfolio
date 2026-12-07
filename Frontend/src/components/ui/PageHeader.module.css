@@ -6,6 +6,8 @@
 
 .title {
   max-inline-size: var(--measure-lede);
+  /* Elemento compartido del cambio de ruta (base.css): el título viaja de una página a otra. */
+  view-transition-name: page-title;
 }
 
 .lede {
@@ -13,4 +15,48 @@
   color: var(--muted);
   font-size: var(--step-1);
   line-height: var(--leading-secondary);
+}
+
+/*
+ * Entrada al cargar, una sola vez (M1): el h1 se dibuja de izquierda a derecha y el resto de la cabecera
+ * sube después; todo termina en 650ms. Solo clip-path y translate: el texto nunca pierde opacidad
+ * (contraste de axe). Con fill backwards no queda recorte al terminar: se ve igual que sin movimiento.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    animation: wipe 500ms var(--ease) backwards;
+  }
+
+  .header > :not(.title) {
+    animation: rise 400ms 250ms var(--ease) backwards;
+  }
+
+  /* Al llegar por un cambio de ruta, el título ya viaja desde la página anterior: sin el barrido. */
+  :global(html:active-view-transition) .title {
+    animation: none;
+  }
+}
+
+/* Margen vertical en el recorte: con interlínea 1.05 los acentos y descendentes salen de la caja. */
+@keyframes wipe {
+  from {
+    clip-path: inset(-0.25em 100% -0.25em 0);
+  }
+
+  to {
+    clip-path: inset(-0.25em 0);
+  }
+}
+
+/* Sube 10px y se destapa de arriba abajo, como si saliera de debajo de una regla. */
+@keyframes rise {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 10px;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
 }

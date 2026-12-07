@@ -35,6 +35,16 @@ describe('launchProblems', () => {
     ])
   })
 
+  it('también falla con un dato pendiente fuera del contacto, como el enlace al repositorio', () => {
+    const others = [
+      { name: 'architecture.repository', value: { url: { pending: 'repo público (C4)' } }, file: 'page.ts' },
+    ]
+    expect(launchProblems(complete, cvFiles, true, others)).toEqual([
+      'lanzamiento: architecture.repository.url sigue pendiente (repo público (C4)); complétalo en page.ts',
+    ])
+    expect(launchProblems(complete, cvFiles, false, others)).toEqual([])
+  })
+
   it('fuera del lanzamiento no bloquea el build (F3: los datos dependen de C4)', () => {
     expect(launchProblems(site.contact, [], false)).toEqual([])
   })

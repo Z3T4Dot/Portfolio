@@ -66,6 +66,9 @@ test.describe('404 estática y localizada', () => {
     // Un caso `draft` no es alcanzable en producción (05, verificación 10): igual que uno inexistente.
     { path: '/es/work/quantum/', lang: 'es', title: 'Página no encontrada' },
     { path: '/en/work/quantum/', lang: 'en', title: 'Page not found' },
+    // Lo mismo para un ensayo en borrador (su único respaldo es un caso draft) y un ADR inexistente.
+    { path: '/es/judgment/frontend-does-not-decide-access/', lang: 'es', title: 'Página no encontrada' },
+    { path: '/en/architecture/decisions/0099/', lang: 'en', title: 'Page not found' },
     { path: '/a/b/c', lang: 'en', title: 'Page not found' },
   ]
 
@@ -145,11 +148,16 @@ test.describe('teclado', () => {
     await page.keyboard.press('Enter')
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
-    // exact: la Home también tiene "Explore the Security Lab".
-    await expect(page.getByRole('link', { name: 'Security', exact: true })).toBeFocused()
+    // En el menú: la Home también tiene "Security Lab" y el índice de hojas, otro "Security".
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Security', exact: true })).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\/en\/security\/$/)
+    // "Security" lleva al juego (2026-10-19), que queda marcado como página actual.
+    await expect(page).toHaveURL(/\/en\/cyber-ops\/$/)
     await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('banner').locator('a[href="/en/cyber-ops/"]').first()).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
     expect(problems).toEqual([])
   })
 })
@@ -188,7 +196,7 @@ test.describe('responsive (03): sin scroll horizontal', () => {
   for (const width of [360, 768, 1024, 1440]) {
     test(`${String(width)}px`, async ({ page, problems }) => {
       await page.setViewportSize({ width, height: 900 })
-      for (const path of ['/es/', '/es/about/', '/en/contact/', '/es/cyber-ops/recovery/', '/en/architecture/']) {
+      for (const path of ['/es/', '/es/about/', '/en/contact/', '/es/cyber-ops/', '/en/architecture/']) {
         await page.goto(path)
         await waitForHydration(page)
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
@@ -211,10 +219,24 @@ test.describe('F3: Home, About y Contact', () => {
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Cesar Acosta')
     await expect(main).toContainText('Desarrollador de software')
     await expect(main.getByRole('link', { name: 'Ver casos' })).toHaveAttribute('href', '/es/work/')
-    await expect(main.getByRole('link', { name: 'Explorar el Security Lab' })).toHaveAttribute(
+    // En la hoja de inicio: la hoja de seguridad repite el mismo enlace. Desde el 2026-10-19 el juego es
+    // el CTA secundario y el Security Lab va en la nota de debajo.
+    const hero = main.getByRole('region', { name: 'Cesar Acosta' })
+    await expect(hero.getByRole('link', { name: 'Jugar Cyber Ops' })).toHaveAttribute('href', '/es/cyber-ops/')
+    await expect(hero.getByRole('link', { name: 'Security Lab (Wazuh)' })).toHaveAttribute(
       'href',
       '/es/security/wazuh-soc-lab/',
     )
+    // Header: "Seguridad" lleva al juego; footer: el Security Lab en lugar de Cyber Ops.
+    await expect(
+      page.getByRole('banner').getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Seguridad' }),
+    ).toHaveAttribute('href', '/es/cyber-ops/')
+    const footer = page.getByRole('navigation', { name: 'Enlaces del sitio' })
+    await expect(footer.getByRole('link', { name: 'Security Lab (Wazuh)' })).toHaveAttribute(
+      'href',
+      '/es/security/wazuh-soc-lab/',
+    )
+    await expect(footer.getByRole('link', { name: 'Cyber Ops' })).toHaveCount(0)
     await expect(page.locator('body')).not.toContainText(DEV_ONLY)
     expect(problems).toEqual([])
   })
@@ -248,6 +270,62 @@ test.describe('F3: Home, About y Contact', () => {
     await page.getByRole('main').getByRole('link', { name: 'Ver casos' }).click()
     await expect(page).toHaveURL(/\/es\/work\/$/)
     await expect(page.locator('main h1')).toHaveText('Casos de estudio')
+    await expect(page.locator('main a[href*="/work/"]')).toHaveCount(0)
+    await expect(page.locator('body')).not.toContainText(DEV_ONLY)
+    expect(problems).toEqual([])
+  })
+})
+
+// 02 §Recorridos ideales (Security engineer / SOC) y 15 F5 ("Recorrido E2E de seguridad en ES"): del
+// juego simulado al laboratorio real y de vuelta. Las capturas del lab se abren con el teclado (08 §7.4).
+test.describe('F5: recorrido de seguridad', () => {
+  const DEV_ONLY = /BORRADOR|PENDIENTE|Quantum|KeepMe|ConnectMe/
+
+  test('Seguridad → Cyber Ops → Security Lab: capítulos, casos de uso, figura y vuelta a la misión 02', async ({
+    page,
+    problems,
+  }) => {
+    await page.goto('/es/')
+    await waitForHydration(page)
+    await page.getByRole('banner').getByRole('link', { name: 'Seguridad', exact: true }).click()
+    await expect(page).toHaveURL(/\/es\/cyber-ops\/$/)
+    await expect(page.locator('main h1')).toHaveText('Cyber Ops')
+    // De dónde sale el juego (César, 2026-10-21).
+    await expect(page.getByText(/desde que empecé en tecnología/).first()).toBeVisible()
+
+    await page.getByRole('main').getByRole('link', { name: 'Security Lab', exact: true }).click()
+    await expect(page).toHaveURL(/\/es\/security\/wazuh-soc-lab\/$/)
+    await expect(page.locator('main h1')).toHaveText('Wazuh SOC Lab')
+    for (const id of ['architecture', 'deployment', 'detection', 'test', 'investigation', 'response', 'lessons']) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1)
+    }
+    await expect(page.getByRole('heading', { name: /UC-01/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Lo que viene/ })).toBeVisible()
+
+    const figure = page.getByRole('button', { name: /Ver a tamaño completo/ }).first()
+    await figure.focus()
+    await page.keyboard.press('Enter')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(figure).toBeFocused()
+
+    await expect(page.locator('body')).not.toContainText(DEV_ONLY)
+    await page.getByRole('link', { name: 'Jugar Cyber Ops: misión 02' }).click()
+    await expect(page).toHaveURL(/\/es\/cyber-ops\/$/)
+    expect(problems).toEqual([])
+  })
+
+  test('Security hub: el juego primero, el lab después, sin borradores', async ({ page, problems }) => {
+    await page.goto('/en/security/')
+    await waitForHydration(page)
+    await expect(page.getByRole('main').getByRole('link', { name: 'Play Cyber Ops' })).toHaveAttribute(
+      'href',
+      '/en/cyber-ops/',
+    )
+    await expect(page.locator('main a[href="/en/security/wazuh-soc-lab/"]').first()).toBeVisible()
     await expect(page.locator('main a[href*="/work/"]')).toHaveCount(0)
     await expect(page.locator('body')).not.toContainText(DEV_ONLY)
     expect(problems).toEqual([])

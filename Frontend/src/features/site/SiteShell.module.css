@@ -8,7 +8,49 @@
   padding: var(--space-8) var(--gutter) 0;
 }
 
+/* Una página a sangre (la Home en hojas de plano, M1) ocupa todo el ancho, pegada al header y al
+   footer: sus hojas ponen la columna y los márgenes. */
+.main:has(> [data-bleed]) {
+  display: block;
+  max-inline-size: none;
+  padding: 0;
+}
+
+.main:has(> [data-bleed]) + footer {
+  margin-block-start: 0;
+}
+
 /* <main> recibe el foco del skip link; no es un control, así que no lleva anillo. */
 .main:focus {
   outline: none;
+}
+
+/*
+ * Entrada con el scroll en las páginas interiores (la Home, a sangre, trae la suya): cada bloque tras la
+ * cabecera sube 20px y se dibuja de izquierda a derecha al entrar. Unas páginas ponen sus bloques directo
+ * en <main> (placeholders, 404) y otras dentro de un único envoltorio (div o article): se cubren las dos.
+ * Sin opacidad (contraste de axe) y con fill backwards: pasado el tramo no queda recorte ni desplazamiento.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .main:not(:has(> [data-bleed])) > :not(:first-child),
+    .main:not(:has(> [data-bleed])) > :only-child:not(header) > :not(:first-child) {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      /* Tramo fijo: en un bloque alto (el cuerpo de un caso) un porcentaje lo dejaría recortado mientras se lee. */
+      animation-range: entry 0px entry 240px;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    clip-path: inset(0 100% 0 0);
+    translate: 0 20px;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
 }

@@ -27,7 +27,3 @@
   text-decoration-thickness: 2px;
   text-decoration-color: var(--accent);
 }
-
-.link + .link {
-  border-inline-start: 1px solid var(--line-ui);
-}

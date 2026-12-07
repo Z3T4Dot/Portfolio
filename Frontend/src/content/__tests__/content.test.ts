@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { meta as fixtureMeta } from '../__fixtures__/projects/fixture-case/meta'
 import { aboutMeta } from '../about/meta'
+import { allAdrs } from '../adrs'
 import { allEssays, essays } from '../judgment'
 import { allProjects, projectDiagrams, projects } from '../projects'
 import type { ArchitectureGraph, CaseStudyMeta } from '../schema'
@@ -36,13 +37,12 @@ const contentOf = (slug: string): ContentFiles => ({ ...content, diagrams: proje
 const PROJECTS_DIR = '../projects'
 const FIXTURE_DIR = '../__fixtures__/projects/fixture-case'
 
-// El índice de ADRs aún no existe; un enlace a él falla hasta que exista.
 // Que un enlace a un `draft` no se muestre en producción lo decide quien lo renderiza, con
 // findPublished o visibleOnly (content/publication.ts); aquí solo se exige que la entidad exista.
 const known: KnownEntities = {
   cases: new Set(allProjects.map((project) => project.slug)),
   judgment: new Set(allEssays.map((essay) => essay.slug)),
-  adrs: new Set(),
+  adrs: new Set(allAdrs.map((adr) => adr.slug)),
 }
 
 // Los borradores también se verifican: un draft se desarrolla y se prueba (05).

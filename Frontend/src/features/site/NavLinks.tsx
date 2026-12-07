@@ -25,7 +25,7 @@ export function NavLinks({ items, className, linkClassName, onNavigate }: NavLin
               prefetch="intent"
               // 03 §Microinteracciones: crossfade con View Transitions donde haya soporte.
               viewTransition
-              aria-current={currentState(pathname, to)}
+              aria-current={currentState(pathname, to, item.section && href(item.section, locale))}
               onClick={onNavigate}
             >
               {t(item.label)}

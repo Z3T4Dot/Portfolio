@@ -1,5 +1,6 @@
 // Blueprint 02 §Navegación (header: nombre → Home · Trabajo · Seguridad · Criterio · Sobre mí ·
-// Contacto · idioma · tema) y 03 §Componentes visuales (SiteHeader fijo con fondo al 90 % y blur).
+// Contacto · idioma · tema; Seguridad lleva a Cyber Ops desde el 2026-10-19) y 03 §Componentes
+// visuales (SiteHeader fijo).
 import { Link, useLocation } from 'react-router'
 import { site } from '../../content/site'
 import { href, useLocale } from '../../i18n'
@@ -29,6 +30,10 @@ export function SiteHeader({ staticPage }: SiteHeaderProps) {
           viewTransition
           aria-current={currentState(pathname, home)}
         >
+          {/* Marca M1: una hoja con su cajetín. */}
+          <svg className={styles.mark} viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+            <path d="M1 1H27V27H1ZM1 19H27M17 19V27" />
+          </svg>
           {site.name}
         </Link>
         <nav className={styles.nav} aria-label={t('nav.label')}>

@@ -159,10 +159,18 @@ export interface TimelineStage {
   projects?: string[] // casos que abre la etapa (02); solo se enlazan los visibles
 }
 
+/** Formación (02 About), con su periodo en meses: la trayectoria de la Home la dibuja a escala. */
+export interface EducationMeta {
+  title: Localized // título completo, tal como se otorgó
+  short: Localized // versión corta para el rótulo de la cota en la trayectoria
+  start: string // 'YYYY-MM'
+  end: string | null // null: en curso
+}
+
 export interface AboutMeta {
   formalTitle: Localized // cargo formal, separado de las responsabilidades reales
   responsibilities: Localized<string[]> // responsabilidades reales, por área
-  education: Localized
+  education: EducationMeta
   pillars: Array<{ id: Pillar; skills: Localized<string[]> }> // lista simple, sin niveles (02)
   timeline: TimelineStage[] // en orden cronológico, desde la primera etapa con evidencia (07)
 }
@@ -173,13 +181,166 @@ export interface AboutProse {
   principles: Array<{ title: string; body: string }> // "Cómo trabajo": 4–5 principios (02)
 }
 
-// Engineering Judgment (02, 05: content/judgment/). Lo mínimo que necesita el bloque "Cómo pienso"
-// de Home; los ensayos completos (MDX, respaldo) llegan con F8.
+// Home en hojas de plano (dirección M1 Cianotipo, 2026-10-16). Rótulos propios de la Home: llegan por el
+// loader y no por el bundle de i18n (ADR-0013: presupuesto de código propio de Home). `{n}` y `{total}`
+// se reemplazan al dibujar cada hoja.
+export interface HomeCopy {
+  sheet: Localized // "Hoja {n} de {total}"
+  index: Localized // título del índice de hojas
+  /** Líneas de construcción del nombre en la hoja de inicio. */
+  construction: { cap: Localized; xHeight: Localized; baseline: Localized }
+  /** Nota bajo los CTAs del inicio: "También: Security Lab, …" (el juego ya es el CTA secundario). */
+  alsoLab: { lead: Localized; text: Localized }
+  legend: {
+    title: Localized
+    real: Localized
+    experiment: Localized
+    planned: Localized
+    sanitized: Localized
+    foot: Localized
+  }
+  sanitizedNote: Localized
+  status: { existence: Localized; kind: Localized; confidentiality: Localized }
+  titleBlock: { sheet: Localized; revision: Localized; language: Localized; format: Localized; formatValue: Localized }
+  plan: { scale: Localized; level: Localized }
+  /** Hoja de criterio: el corte de la planta por la decisión y su segunda decisión. */
+  cut: { title: Localized; decision: Localized; revisit: Localized }
+  failures: { title: Localized; note: Localized }
+  /** Hoja de seguridad: su rótulo, Cyber Ops (lo principal) y el Security Lab (el lab real detrás). */
+  security: {
+    title: Localized
+    note: Localized
+    gameSub: Localized
+    gameBody: Localized
+    /** Título corto del lab en la hoja; el enlace del footer y de la nota dice "Security Lab (Wazuh)". */
+    labName: Localized
+    labBody: Localized
+  }
+  timeline: { drawn: Localized; scale: Localized; closed: Localized; open: Localized }
+  last: { title: Localized; note: Localized }
+}
+
+// Engineering Judgment (02, 05: content/judgment/). Página propia en /judgment/:slug (F8).
+// EssayMeta es lo que leen las rutas, el sitemap, la verificación de drafts y el bloque "Cómo pienso"
+// de Home. Cada content/judgment/<slug>/meta.ts declara un EssayEntry, que lo extiende con lo que usa
+// la página del ensayo. Lo que el tipo no expresa (descripción de 110–160 caracteres, 400–800 palabras
+// por idioma, paridad ES/EN, respaldo que existe) lo verifica content/judgment/__tests__/essays.test.ts.
 export interface EssayMeta {
   slug: string
   publication: Publication
   title: Localized
   thesis: Localized // la tesis en una línea (02)
+  updatedAt: string // 'YYYY-MM-DD': lastmod del sitemap (12)
+}
+
+/** Anclas de los capítulos del Wazuh SOC Lab (08 §7.3), iguales en ambos idiomas. */
+export type LabChapterAnchor =
+  'architecture' | 'deployment' | 'detection' | 'test' | 'investigation' | 'response' | 'lessons'
+
+/**
+ * Lo que respalda un ensayo (10: "un ensayo solo se publica si un caso, un capítulo del lab o un ADR lo
+ * respalda"). Quien lo muestra enlaza solo lo visible: un caso o un ADR `draft` queda como texto y sin
+ * su título (05, verificación 10).
+ */
+export type EssayBacking =
+  | { type: 'case'; slug: string; section?: CaseSectionId }
+  | { type: 'lab'; chapter: LabChapterAnchor }
+  | { type: 'adr'; slug: string }
+
+export interface EssayEntry extends EssayMeta {
+  // 12 §Patrones de descripción: la tesis en una frase, 110–160 caracteres y sin números.
+  description: Localized
+  pillars: Pillar[]
+  backing: [EssayBacking, ...EssayBacking[]] // al menos uno (10)
+}
+
+/** Las cuatro partes de un ensayo, en el orden de 02 §Engineering Judgment. */
+export type EssayPartId = 'claim' | 'context' | 'wrong' | 'evidence'
+
+/**
+ * Prosa de un ensayo en un idioma: cada parte es una lista de párrafos. es.ts define el texto fuente;
+ * en.ts cumple el mismo tipo y dice lo mismo. `wrong` ("cuándo estaría equivocada") es obligatoria: el
+ * contraejemplo es lo que demuestra criterio (02). El código en línea va entre comillas invertidas.
+ */
+export type EssayProse = Record<EssayPartId, string[]>
+
+// ADRs de este sitio (10, F8): /architecture/decisions/:slug. El slug es el número de cuatro cifras
+// ('0001'), igual en ambos idiomas. Datos neutrales en content/adrs/<slug>/meta.ts; la prosa del
+// formato de 10 en es.ts y en.ts (AdrProse). Lo que el tipo no expresa (slug de cuatro cifras y único,
+// descripción de 110–160 caracteres, fechas válidas, relacionados que existen) lo verifica
+// content/adrs/__tests__/adrs.test.ts.
+
+/** Estado de 10 §Formato: propuesto | aceptado | reemplazado por ADR-XXXX. */
+export type AdrStatus = 'proposed' | 'accepted' | 'superseded'
+
+export interface AdrMeta {
+  slug: string
+  publication: Publication
+  title: Localized // la decisión, en forma de decisión (10 §Formato)
+  status: AdrStatus
+  supersededBy?: string // slug del ADR que lo reemplaza; solo y siempre con status 'superseded'
+  date: string // 'YYYY-MM-DD': la "Fecha" de 10 §Formato (cuándo se propuso o se aceptó)
+  // 12 §Patrones de descripción: la decisión en una frase, 110–160 caracteres y sin números.
+  description: Localized
+  related?: { adrs?: string[]; docs?: AdrDocRef[] }
+  updatedAt: string // 'YYYY-MM-DD': lastmod del sitemap (12)
+}
+
+/** Documento del repositorio que respalda un ADR (blueprint, spike), por su ruta desde la raíz. */
+export interface AdrDocRef {
+  path: string // 'docs/blueprint/11-quality.md'
+  label: Localized
+}
+
+/**
+ * Prosa de un ADR en un idioma, con los campos de 10 §Formato. es.ts define el texto fuente; en.ts
+ * cumple el mismo tipo y dice lo mismo. El código en línea va entre comillas invertidas (`_headers`).
+ */
+export interface AdrProse {
+  context: string[] // párrafos: qué problema y qué restricciones
+  decision: string[] // qué se decidió, en una o dos frases
+  alternatives: Array<{ option: string; whyNot: string }> // solo las que se consideraron de verdad
+  tradeoffs: { gains: string[]; losses: string[] }
+  consequences: string[] // qué cambia para el código, la operación y el futuro
+  revisitIf: string[] // la condición que obligaría a reabrir la decisión
+  // Diferencias entre la propuesta del blueprint y lo que hace el código, con su fecha (15 §Reglas 4).
+  changes: Array<{ date: string; text: string }>
+}
+
+// Página /architecture (02 §Architecture (este sitio)): textos en content/architecture/page.ts,
+// diagrama en diagrams.ts y evidencia de calidad en quality.ts.
+
+/** Chequeo que existe hoy en el repositorio. `command` es código: no se traduce. */
+export interface ArchitectureCheck {
+  command: string
+  catches: Localized
+}
+
+/** Entrada de "Lo que viene": solo PLANEADO (00, eje 1), nunca junto a lo que existe. */
+export interface PlannedItem {
+  existence: 'planned'
+  text: Localized
+}
+
+export interface ArchitecturePageCopy {
+  lede: Localized
+  system: Localized<string[]> // párrafos junto al diagrama del sistema estático
+  decisions: Localized
+  checks: { intro: Localized<string[]>; items: ArchitectureCheck[] }
+  next: PlannedItem[]
+  repository: { url: OrPending<string>; text: Localized }
+}
+
+/** Evidencia de calidad (11 §10): solo MEDIDO, con herramienta, fecha y método; si no, no se publica. */
+export interface QualityMetric extends Metric {
+  id: string
+  source: Extract<MetricSource, { type: 'measured' }>
+}
+
+/** Conteo del repositorio (00, eje 2: DEL REPOSITORIO, con la fecha del conteo). */
+export interface RepositoryCount extends Metric {
+  id: string
+  source: Extract<MetricSource, { type: 'repository' }>
 }
 
 // Selected Work: trabajo para clientes confidenciales. Ficha breve, sin página ni MDX.
@@ -243,4 +404,107 @@ export interface ArchitectureGraph {
   edges: Array<{ from: string; to: string; label?: Localized; protocol?: string }>
   boundaries?: Array<{ id: string; label: Localized; nodes: string[] }>
   layout: { grid: Array<Array<string | null>>; vertical?: string[] }
+}
+
+// Security Lab (08 §7.6, ajustado): el Wazuh SOC Lab por capítulos en content/lab/. Texto por idioma
+// dentro de cada campo (Localized), primero en español. Las capturas viven en content/lab/figures.ts
+// (LabFigure) y entran en el capítulo que nombran. Lo que el tipo no expresa (los siete capítulos en
+// orden, la misma forma en ES y EN, frases prohibidas de 08 §8 y §11) lo verifica
+// content/lab/__tests__/lab.test.ts.
+
+/** Estado de un capítulo o de un caso de uso en el sitio (08 §3 y §7.3). */
+export type LabChapterStatus = 'executed' | 'methodology-only' | 'in-progress'
+
+/** Los tres ejes de 00 en una pieza de evidencia (08 §7.4): la existencia siempre es REAL. */
+export interface LabClassification {
+  existence: 'real'
+  data?: MetricSource['type']
+  confidentiality: Exclude<Confidentiality, 'confidential'>
+}
+
+/** Tabla de evidencia: HTML real con <caption>. El código en línea va entre comillas invertidas. */
+export interface LabTable {
+  title: Localized // el <caption>
+  columns: Localized<string[]>
+  rows: Array<{
+    cells: Localized<string[]> // sin la columna de estado, si la hay
+    /** Estado de la fila (tabla de fases de 08 §5.6): se dibuja en `statusColumn`. */
+    status?: Exclude<LabChapterStatus, 'in-progress'>
+    /** La última celda enlaza a ese capítulo de la misma página. */
+    anchor?: LabChapterAnchor
+  }>
+  statusColumn?: number
+}
+
+interface LabEvidenceBase {
+  id: string
+  caption: Localized // qué muestra y por qué importa (1–2 frases)
+  classification: LabClassification
+  source: Localized // herramienta, fecha o archivo de origen; siempre visible
+}
+
+/**
+ * Evidencia propia de un capítulo (08 §7.4). Las capturas no van aquí: llegan de figures.ts. Un bloque
+ * de código solo lleva contenido verbatim del lab (08 §7.4: nada inventado ni "de ejemplo").
+ */
+export type LabEvidence =
+  | (LabEvidenceBase & { kind: 'diagram'; diagram: string; note: Localized }) // id en content/lab/diagrams.ts; nota de procedencia bajo el título
+  | (LabEvidenceBase & { kind: 'code'; label: Localized; code: string; verbatim: boolean })
+  | (LabEvidenceBase & { kind: 'table'; table: LabTable })
+
+export interface LabChapter {
+  id: LabChapterAnchor
+  title: Localized
+  status: LabChapterStatus
+  existence: Exclude<Existence, 'planned'> // 'planned' no se permite en capítulos (08 §7.6)
+  body: Localized<string[]> // qué hay: párrafos en primera persona
+  /** Puntos con título propio dentro del capítulo (las lecciones). */
+  points?: Localized<Array<{ title: string; text: string }>>
+  evidence: [LabEvidence, ...LabEvidence[]]
+  /** Dónde entran las capturas del capítulo entre su evidencia (por defecto, al principio). */
+  figuresAt?: number
+  limits: Localized<string[]> // qué no hay
+}
+
+/** Campos de la ficha de un caso de uso de detección (decisión de César, 2026-10-21). */
+interface LabUseCaseFields {
+  id: `UC-${string}`
+  name: Localized
+  objective: Localized
+  telemetry: Localized
+  logic: Localized // reglas por defecto de Wazuh y la directiva propia; sin reglas propias
+  analyst: Localized // qué ve (o, si es planeado, qué debería ver) el analista
+  response: Localized
+}
+
+/** Caso de uso ejecutado: solo va en la parte ejecutada de la página. */
+export interface LabUseCase extends LabUseCaseFields {
+  existence: 'real'
+  status: Localized
+  evidence: { text: Localized; chapters: LabChapterAnchor[] }
+}
+
+/** Caso de uso planeado: solo en "Lo que viene" (00, eje 1), sin resultados ni `rule.id`. */
+export interface PlannedLabUseCase extends LabUseCaseFields {
+  existence: 'planned'
+  evidence: Localized
+}
+
+/** Cabecera, "En 30 segundos" y "Alcance" del lab, y su fila en /work (02: una sola página canónica). */
+export interface LabMeta {
+  slug: string
+  existence: 'real'
+  projectKind: 'lab'
+  confidentiality: 'public'
+  title: Localized
+  kind: Localized // tipo de sistema (fila de /work)
+  role: Localized
+  problem: Localized // en una línea (fila de /work y entrada del hub)
+  period: { start: string; end: string | null } // 'YYYY-MM'
+  lede: Localized
+  attribution: Localized // 08 §2, verbatim
+  facts: Array<{ term: Localized; detail: Localized }>
+  summary: Localized<string[]> // tres viñetas: qué monté, qué probé, qué no construí
+  scope: { executed: Localized<string[]>; methodologyOnly: Localized<string[]>; notDone: Localized<string[]> }
+  scopeLine: Localized // "Un endpoint, agosto de 2026" (hub)
 }

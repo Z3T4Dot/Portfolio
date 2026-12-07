@@ -101,7 +101,10 @@ if (leaks.length > 0) fail(leaks)
 // 7. Sin marcas de desarrollo; contacto completo al lanzar (16, scripts/lib/launch.ts) -----------------
 // Lanzamiento = INDEXABLE (src/seo/indexing.ts, F10) o el ensayo explícito `LAUNCH=true npm run build`.
 const launch = api.isLaunchBuild(api.INDEXABLE, process.env)
-const contentProblems = [...api.devMarkerLeaks(texts), ...api.launchProblems(api.contact, files, launch)]
+const contentProblems = [
+  ...api.devMarkerLeaks(texts),
+  ...api.launchProblems(api.contact, files, launch, api.launchPending),
+]
 if (contentProblems.length > 0) fail(contentProblems)
 
 // 8. Reporte -----------------------------------------------------------------------------------------

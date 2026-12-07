@@ -1,0 +1,87 @@
+/*
+ * Flecha fija para bajar: un control cuadrado de 44px (objetivo táctil) con borde de 2px, como los
+ * botones del plano (M1). Se balancea tres veces al cargar para indicar que hay más abajo y después
+ * queda quieta (WCAG 2.2.2: nada se mueve más de 5 s). Al final de la página gira y apunta arriba.
+ * Hover y foco: la flecha avanza 3px hacia donde apunta. Hover: además un anillo de 1px se abre como
+ * línea de construcción (outline-offset 0 → 3px, sin mover nada); el foco de teclado conserva su
+ * anillo propio. Al presionar, el control baja 1px.
+ */
+.cue {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  padding: 0;
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-press) var(--ease),
+    outline-offset var(--duration-quick) var(--ease),
+    translate var(--duration-press) var(--ease);
+}
+
+.cue:active {
+  translate: 0 1px;
+}
+
+.icon {
+  inline-size: 22px;
+  block-size: 22px;
+  transition:
+    rotate var(--duration-expand) var(--ease),
+    translate var(--duration-quick) var(--ease);
+}
+
+.cue[data-up] .icon {
+  rotate: 180deg;
+}
+
+/* translate se aplica antes que rotate (en el eje de la página): girada, la flecha avanza hacia arriba. */
+.cue:focus-visible .icon {
+  translate: 0 3px;
+}
+
+.cue[data-up]:focus-visible .icon {
+  translate: 0 -3px;
+}
+
+/* Solo con puntero real: en táctil el hover queda pegado después del toque. */
+@media (hover: hover) {
+  .cue:hover {
+    background: var(--accent-wash);
+  }
+
+  .cue:hover:not(:focus-visible) {
+    outline: 1px solid var(--line-ui);
+    outline-offset: 3px;
+  }
+
+  .cue:hover .icon {
+    translate: 0 3px;
+  }
+
+  .cue[data-up]:hover .icon {
+    translate: 0 -3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cue:not([data-up]) .icon {
+    animation: nudge 1.4s var(--ease) 0.8s 3;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 5px;
+  }
+}

@@ -8,6 +8,7 @@
     "build": "react-router build && node scripts/postbuild.mjs",
     "serve:dist": "wrangler pages dev build/client --port 8788 --compatibility-date 2026-10-01",
     "measure": "node scripts/measure.mjs",
+    "voice": "node scripts/voice/generate.mjs",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",

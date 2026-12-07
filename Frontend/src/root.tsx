@@ -53,8 +53,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* --paper de cada tema (styles/tokens.css) */}
-        <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#cfe6ff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#081a40" media="(prefers-color-scheme: dark)" />
         {/* Tema antes del primer pintado, sin parpadeo (03). Su hash va en la CSP de cada ruta. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Meta />

@@ -1,6 +1,6 @@
-// Blueprint 02 §Navegación (header sin Cyber Ops por D11; footer con Cyber Ops) y 03 §Accesibilidad
-// (landmarks, skip link, aria-current).
-import { screen, within } from '@testing-library/react'
+// Blueprint 02 §Navegación (desde el 2026-10-19, "Seguridad" lleva a Cyber Ops y el footer enlaza el
+// Security Lab) y 03 §Accesibilidad (landmarks, skip link, aria-current).
+import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { SiteShell } from '../SiteShell'
@@ -21,7 +21,7 @@ describe('SiteShell', () => {
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#main')
   })
 
-  it('header: nombre → Home y Trabajo · Seguridad · Criterio · Sobre mí · Contacto, sin Cyber Ops (D11)', () => {
+  it('header: nombre → Home y Trabajo · Seguridad (→ Cyber Ops) · Criterio · Sobre mí · Contacto', () => {
     renderAtPath('/en/', shell)
     const banner = screen.getByRole('banner')
     expect(within(banner).getByRole('link', { name: 'Cesar Acosta' })).toHaveAttribute('href', '/en/')
@@ -31,25 +31,44 @@ describe('SiteShell', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['/en/work/', '/en/security/', '/en/judgment/', '/en/about/', '/en/contact/'])
-    expect(within(banner).queryByRole('link', { name: 'Cyber Ops' })).not.toBeInTheDocument()
+    ).toEqual(['/en/work/', '/en/cyber-ops/', '/en/judgment/', '/en/about/', '/en/contact/'])
+    // El enlace nombra el área, no el producto.
+    expect(within(nav).getByRole('link', { name: 'Security' })).toHaveAttribute('href', '/en/cyber-ops/')
   })
 
-  it('footer: Contacto, Cyber Ops y Cómo está hecho este sitio', () => {
+  it('footer: Contacto, Security Lab (Wazuh) y Cómo está hecho este sitio (Cyber Ops ya está en el header)', () => {
     renderAtPath('/es/', shell)
     const footer = screen.getByRole('navigation', { name: 'Enlaces del sitio' })
     expect(
       within(footer)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Contacto', 'Cyber Ops', 'Cómo está hecho este sitio'])
+    ).toEqual(['Contacto', 'Security Lab (Wazuh)', 'Cómo está hecho este sitio'])
+    expect(within(footer).getByRole('link', { name: 'Security Lab (Wazuh)' })).toHaveAttribute(
+      'href',
+      '/es/security/wazuh-soc-lab/',
+    )
   })
 
   it('aria-current: "page" en la página exacta y "true" dentro de su sección', () => {
-    renderAtPath('/es/security/wazuh-soc-lab/', shell)
+    renderAtPath('/es/work/caso/', shell)
     const nav = screen.getByRole('navigation', { name: 'Principal' })
-    expect(within(nav).getByRole('link', { name: 'Seguridad' })).toHaveAttribute('aria-current', 'true')
-    expect(within(nav).getByRole('link', { name: 'Trabajo' })).not.toHaveAttribute('aria-current')
+    expect(within(nav).getByRole('link', { name: 'Trabajo' })).toHaveAttribute('aria-current', 'true')
+    expect(within(nav).getByRole('link', { name: 'Seguridad' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('aria-current de Seguridad: "page" en el hub del juego y "true" en /security/', () => {
+    const security = (path: string) => {
+      renderAtPath(path, shell)
+      const nav = screen.getByRole('navigation', { name: 'Principal' })
+      const state = within(nav).getByRole('link', { name: 'Seguridad' }).getAttribute('aria-current')
+      cleanup()
+      return state
+    }
+    expect(security('/es/cyber-ops/')).toBe('page')
+    expect(security('/es/security/')).toBe('true')
+    expect(security('/es/security/wazuh-soc-lab/')).toBe('true')
+    expect(security('/es/about/')).toBeNull()
   })
 
   it('se recorre con el teclado: el primer Tab enfoca el skip link y luego el nombre', async () => {

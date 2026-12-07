@@ -13,10 +13,6 @@ export const PAGE_SEGMENTS = {
   securityLab: 'security/wazuh-soc-lab',
   judgment: 'judgment',
   cyberOpsHub: 'cyber-ops',
-  cyberOpsFirewall: 'cyber-ops/firewall',
-  cyberOpsDetection: 'cyber-ops/detection',
-  cyberOpsRecovery: 'cyber-ops/recovery',
-  cyberOpsEnding: 'cyber-ops/ending',
   about: 'about',
   contact: 'contact',
   architecture: 'architecture',
@@ -31,28 +27,35 @@ export const PAGE_IDS: readonly PageId[] = [
   'securityLab',
   'judgment',
   'cyberOpsHub',
-  'cyberOpsFirewall',
-  'cyberOpsDetection',
-  'cyberOpsRecovery',
-  'cyberOpsEnding',
   'about',
   'contact',
   'architecture',
 ]
 
-/** Rutas de detalle: `<segmento>/:slug`. Los ensayos y los ADRs llegan con sus índices (05). */
+/**
+ * Rutas de detalle: `<segmento>/:slug` (02 §Sitemap V1). El slug de un ADR es su número de cuatro
+ * cifras (`/architecture/decisions/0001/`).
+ */
 export const DETAIL_SEGMENTS = {
   case: 'work',
+  essay: 'judgment',
+  adr: 'architecture/decisions',
 } as const
 
 export type DetailId = keyof typeof DETAIL_SEGMENTS
 export type RouteId = PageId | DetailId
 
+export const DETAIL_IDS: readonly DetailId[] = ['case', 'essay', 'adr']
+
+function isDetailId(routeId: RouteId): routeId is DetailId {
+  return routeId in DETAIL_SEGMENTS
+}
+
 /** Forma canónica, relativa al origen: prefijo de idioma y barra final (12, criterio H2 del spike). */
 export function href(routeId: PageId, locale: Locale): string
 export function href(routeId: DetailId, locale: Locale, params: { slug: string }): string
 export function href(routeId: RouteId, locale: Locale, params?: { slug: string }): string {
-  const segment = routeId === 'case' ? `${DETAIL_SEGMENTS.case}/${params?.slug ?? ''}` : PAGE_SEGMENTS[routeId]
+  const segment = isDetailId(routeId) ? `${DETAIL_SEGMENTS[routeId]}/${params?.slug ?? ''}` : PAGE_SEGMENTS[routeId]
   return segment ? `/${locale}/${segment}/` : `/${locale}/`
 }
 

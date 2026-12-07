@@ -16,6 +16,7 @@ export const en = {
     about: 'About',
     contact: 'Contact',
     cyberOps: 'Cyber Ops',
+    securityLab: 'Security Lab (Wazuh)',
     architecture: 'How this site is built',
   },
   language: {
@@ -30,7 +31,7 @@ export const en = {
   pages: {
     home: {
       description:
-        'Portfolio of Cesar Acosta, software engineer: case studies, a security lab, essays on engineering judgment and how this site is built.',
+        'Portfolio of Cesar Acosta, software engineer: Cyber Ops, a simulated security game; the real lab, case studies and essays on engineering judgment.',
     },
     work: {
       title: 'Case studies',
@@ -55,27 +56,7 @@ export const en = {
     cyberOpsHub: {
       title: 'Cyber Ops: a security game',
       description:
-        'Cyber Ops is a security game in the browser: short missions on firewall, detection and recovery, all of them with simulated data.',
-    },
-    cyberOpsFirewall: {
-      title: 'Cyber Ops · Mission 01: Firewall',
-      description:
-        'Cyber Ops firewall mission: review the traffic reaching a fictional system and block the input that is not validated. Simulated data.',
-    },
-    cyberOpsDetection: {
-      title: 'Cyber Ops · Mission 02: Detection',
-      description:
-        'Cyber Ops detection mission: find an intrusion in the logs of a fictional system and investigate it step by step. Simulated data.',
-    },
-    cyberOpsRecovery: {
-      title: 'Cyber Ops · Mission 03: Recovery',
-      description:
-        'Cyber Ops recovery mission: a fictional service goes down after a reasonable change, and you diagnose and restore it. Simulated data.',
-    },
-    cyberOpsEnding: {
-      title: 'Cyber Ops: debrief',
-      description:
-        'Cyber Ops debrief: what each mission shows about how systems fail, and where to see the real work, in the security lab and the case studies.',
+        'Cyber Ops is the security game I built: you harden and run your own server, detect incidents, respond and bring it back. Everything is simulated.',
     },
     about: {
       title: 'About',
@@ -193,6 +174,8 @@ export const en = {
     hint: 'Hover, focus or tap a component to see what it does.',
     edge: 'From {from} to {to}',
     note: 'Redrawn at the logical level, with no identifiable infrastructure.',
+    tourPause: 'Pause tour',
+    tourPlay: 'Play tour',
     kinds: {
       client: 'Client',
       edge: 'Edge',
@@ -220,6 +203,10 @@ export const en = {
     label: 'Site links',
     updated: 'Updated {date}',
   },
+  scroll: {
+    down: 'Scroll down',
+    top: 'Back to top',
+  },
   pillars: {
     engineering: 'Engineering',
     security: 'Security',
@@ -232,10 +219,9 @@ export const en = {
     featured: 'Selected work',
     thinking: 'How I think',
     thinkingMore: 'Read the essays',
-    cyberOpsBody:
-      'A short game about how systems fail. Each mission shows one failure mode: input that is not validated, an intrusion you have to find in the logs and a service that goes down after a reasonable change. All the data is simulated.',
     cyberOpsCta: 'Play Cyber Ops',
     contactCta: 'Go to the contact page',
+    caseCta: 'Read the {title} case',
   },
   timeline: {
     title: 'Timeline',

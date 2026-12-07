@@ -12,20 +12,62 @@
 :root {
   color-scheme: light;
 
-  /* Color · claro */
-  --paper: #f4f5f7;
-  --surface: #ffffff;
-  --surface-2: #eceef1;
-  --ink: #121417;
-  --muted: #5b616e;
-  --line: #d9dce2;
-  --line-strong: #b9bec8; /* decorativo: no alcanza 3:1, nunca como único límite de un control */
-  --line-ui: #7c8290; /* ≥ 3:1 (WCAG 1.4.11): bordes de controles y aristas de diagramas */
-  --accent: #2742e6;
-  --accent-wash: #e6eafd;
-  --ok: #1d7a4c;
-  --warn: #995900;
-  --threat: #c8322a;
+  /* Color · claro: "copia diazo" (dirección M1 Cianotipo): líneas azules sobre papel */
+  --paper: #cfe6ff;
+  --surface: #f3f7fc;
+  --surface-2: #e2eefc;
+  --ink: #0b1a3a;
+  --muted: #123c8c;
+  --line: #a9c8ee;
+  --line-strong: #8eb2e3; /* decorativo: no alcanza 3:1, nunca como único límite de un control */
+  --line-ui: #3d6fc2; /* ≥ 3:1 (WCAG 1.4.11): bordes de controles y aristas de diagramas */
+  --accent: #1a55c4;
+  --accent-wash: #b9d7ff;
+  --ok: #166b42;
+  --warn: #8a5000;
+  --threat: #b02a22;
+
+  /* Hojas de plano (M1 Cianotipo): tintas fijas en ambos temas. Cada hoja de la Home elige su
+     juego (cianotipo, papel o noche) y el tema decide cuál toca a cada una. */
+  --bp-prussian: #123c8c;
+  --bp-night: #081a40;
+  --bp-sky: #8ec8ff;
+  --bp-paper: #f3f7fc;
+  --bp-ink: #0b1a3a;
+  --bp-cobalt: #1f5fd6;
+  --bp-mist: #cfe6ff;
+  --bp-white: #ffffff;
+
+  /* Cyber Ops (09): la sala de noche en pixel art. Tintas fijas en ambos temas, como las hojas: la
+     escena siempre es de noche (la Misión 01 ocurre de noche). Piel, pelo y luz de lámpara solo
+     existen en la ilustración. */
+  --cx-night: #050f26;
+  --cx-wall: #081a40;
+  --cx-deep: #0d2c6b;
+  --cx-prussian: #123c8c;
+  --cx-cobalt: #1f5fd6;
+  --cx-sky: #8ec8ff;
+  --cx-mist: #cfe6ff;
+  --cx-white: #ffffff;
+  --cx-lamp: #e3a33b;
+  --cx-lamp-soft: #f4cf86;
+  --cx-ok: #4cc38a;
+  --cx-threat: #ff9a90;
+  --cx-skin: #c98b64;
+  --cx-skin-shade: #9c6542;
+  --cx-hair: #2a1d16;
+  /* Sala 3D (dirección de 2026-10-19): la torre negra tipo pecera (sin RGB), el rack y su vidrio.
+     Solo los usa src/game/hub/scene. */
+  --cx-case: #0b0d12;
+  --cx-case-2: #161a23;
+  --cx-case-3: #262c39;
+  --cx-steel: #7f8899;
+  --cx-glass: #a9c7e6;
+  /* Sala 3D (ronda 5): la baliza de alarma sobre el rack. Encendida, un rojo de luz de emergencia (el
+     --cx-threat es para texto sobre fondo oscuro y se leía café en una lente); apagada, su lente opaca.
+     Solo los usa src/game/hub/scene. */
+  --cx-alarm: #ff3b30;
+  --cx-alarm-off: #4a1a1d;
 
   /* Tipografía · familias (fonts.css) */
   --font-sans: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
@@ -83,10 +125,10 @@
   --gutter: clamp(16px, 4vw, 48px);
   --grid-gap: 16px;
 
-  /* Radios */
-  --radius-s: 4px;
-  --radius-m: 8px;
-  --radius-l: 14px;
+  /* Radios: dibujo técnico, esquinas vivas (M1 Cianotipo); solo los globos de referencia son círculos */
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
   --radius-pill: 999px;
 
   /* Foco */
@@ -98,13 +140,18 @@
   --duration-press: 120ms; /* botón */
   --duration-quick: 150ms; /* enlace, nodo de diagrama, cambio de ruta */
   --duration-expand: 200ms; /* desplegar o plegar */
+  --duration-route: 420ms; /* cambio de ruta: crossfade, título compartido y zoom (base.css) */
 
   /* Objetivos táctiles: 44px en acciones principales (03, WCAG 2.2) */
   --target-min: 44px;
 
-  /* Header fijo (03): fondo --paper al 90 % con blur; su alto reserva espacio al enfocar (WCAG 2.4.11) */
+  /* Header fijo (03), sobre la tinta de la hoja de inicio (M1); su alto reserva espacio al enfocar (WCAG 2.4.11) */
   --header-height: 64px;
-  --header-backdrop: blur(12px);
+
+  /* Flecha fija abajo al centro, sobre un parche angosto del plano que se desintegra. Su alto reserva
+     espacio al enfocar (WCAG 2.4.11) y al final de cada hoja. */
+  --dock-height: 76px;
+  --fog-height: clamp(110px, 17vh, 160px);
 }
 
 @media (min-width: 1024px) {
@@ -117,36 +164,36 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #0c0d10;
-    --surface: #15171c;
-    --surface-2: #1c1f26;
-    --ink: #e8eaee;
-    --muted: #9298a5;
-    --line: #272b34;
-    --line-strong: #3a3f4b;
-    --line-ui: #6b7280;
-    --accent: #8fa0ff;
-    --accent-wash: #1a2150;
+    --paper: #081a40;
+    --surface: #123c8c;
+    --surface-2: #0d2c6b;
+    --ink: #ffffff;
+    --muted: #8ec8ff;
+    --line: #2a57a6;
+    --line-strong: #3f6db8;
+    --line-ui: #8ec8ff;
+    --accent: #8ec8ff;
+    --accent-wash: #1f5fd6;
     --ok: #4cc38a;
     --warn: #e3a33b;
-    --threat: #ff7468;
+    --threat: #ff9a90;
   }
 }
 
 /* Color · oscuro, elegido por el usuario */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0c0d10;
-  --surface: #15171c;
-  --surface-2: #1c1f26;
-  --ink: #e8eaee;
-  --muted: #9298a5;
-  --line: #272b34;
-  --line-strong: #3a3f4b;
-  --line-ui: #6b7280;
-  --accent: #8fa0ff;
-  --accent-wash: #1a2150;
+  --paper: #081a40;
+  --surface: #123c8c;
+  --surface-2: #0d2c6b;
+  --ink: #ffffff;
+  --muted: #8ec8ff;
+  --line: #2a57a6;
+  --line-strong: #3f6db8;
+  --line-ui: #8ec8ff;
+  --accent: #8ec8ff;
+  --accent-wash: #1f5fd6;
   --ok: #4cc38a;
   --warn: #e3a33b;
-  --threat: #ff7468;
+  --threat: #ff9a90;
 }
