@@ -143,6 +143,11 @@ export default defineConfig(
       ],
       // Igual que el esquema de 05: string[] para tipos simples, Array<…> para uniones y objetos.
       '@typescript-eslint/array-type': ['error', { default: 'array-simple' }],
+      // Desactivada el 2026-12-07 al subir a React Router 8.5.3 (corrige GHSA-2rq8-3rm6-2w8f y
+      // GHSA-qhgm-jj2j-75wj): esa versión marca `viewTransition` como obsoleta en favor de
+      // <ViewTransition> de React, y la opción `allow` de la regla no distingue propiedades. La
+      // propiedad sigue funcionando. Se reactiva al migrar las transiciones de ruta (03, ADR-0002).
+      '@typescript-eslint/no-deprecated': 'off',
     },
   },
 
