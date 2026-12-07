@@ -46,6 +46,20 @@ export function absoluteUrl(pathname: string, siteUrl = SITE_URL): string {
   return `${siteUrl}${pathname}`
 }
 
+/**
+ * Imagen Open Graph por defecto (12): una por idioma en public/og/, 1200×630, con el nombre, el rol
+ * y el posicionamiento de content/site.ts. Las imágenes por página de 12 llegan con los casos.
+ */
+export function ogImage(locale: Locale, siteUrl = SITE_URL): MetaDescriptor[] {
+  return [
+    { property: 'og:image', content: absoluteUrl(`/og/${locale}.png`, siteUrl) },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    { property: 'og:image:type', content: 'image/png' },
+    { property: 'og:image:alt', content: `${site.name}, ${site.role[locale]}` },
+  ]
+}
+
 export function pathsOf(target: MetaTarget): Record<Locale, string> {
   return 'slug' in target
     ? perLocale((locale) => href(target.routeId, locale, { slug: target.slug }))
@@ -75,6 +89,7 @@ export function buildMeta(input: MetaInput): MetaDescriptor[] {
     { property: 'og:url', content: canonical },
     { property: 'og:locale', content: OG_LOCALE[locale] },
     ...LOCALES.filter((l) => l !== locale).map((l) => ({ property: 'og:locale:alternate', content: OG_LOCALE[l] })),
+    ...ogImage(locale, siteUrl),
     { name: 'twitter:card', content: 'summary_large_image' },
   ]
   if (ogType === 'profile') {
@@ -139,6 +154,7 @@ export function rootIndexMeta(siteUrl = SITE_URL): MetaDescriptor[] {
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
     { property: 'og:url', content: canonical },
+    ...ogImage('en', siteUrl),
     { name: 'twitter:card', content: 'summary_large_image' },
   ]
 }

@@ -58,6 +58,13 @@ describe('buildMeta', () => {
     expect(named(tags, 'twitter:card')).toEqual(['summary_large_image'])
   })
 
+  it('og:image por defecto: absoluta, del idioma de la página, 1200×630 y con texto alternativo', () => {
+    expect(property(tags, 'og:image')).toEqual([`${ORIGIN}/og/es.png`])
+    expect(property(tags, 'og:image:width')).toEqual(['1200'])
+    expect(property(tags, 'og:image:height')).toEqual(['630'])
+    expect(property(tags, 'og:image:alt')).toEqual(['Cesar Acosta, Desarrollador de software'])
+  })
+
   it('noindex mientras el sitio no se lanza (12)', () => {
     expect(named(tags, 'robots')).toEqual(INDEXABLE ? [] : ['noindex'])
   })
