@@ -1,0 +1,93 @@
+/* Ficha de caso de uso (decisión de César, 2026-10-21) como un cajetín de plano (M1 Cianotipo): trazo
+   continuo para lo REAL y línea fantasma (trazo largo y dos cortos) para lo PLANEADO, la convención de
+   03 y de la leyenda de la Home. Sin sombras ni relleno de color (03 "Qué evitar"); campos en una lista
+   de definición de dos columnas desde 768 px, como MetaList. */
+.card {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: var(--measure);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+
+.card[data-existence='planned'] {
+  padding-block: var(--space-2);
+  padding-inline: var(--space-5) 0;
+  border: 0;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--muted) 0 28px,
+    transparent 28px 33px,
+    var(--muted) 33px 37px,
+    transparent 37px 42px,
+    var(--muted) 42px 46px,
+    transparent 46px 51px
+  );
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: 2px 100%;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.title {
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+
+.id {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fields {
+  display: grid;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--line);
+  line-height: var(--leading-secondary);
+}
+
+.field dt {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.field code {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+}
+
+.card[data-existence='planned'] .field dd {
+  color: var(--ink);
+}
+
+.chapters {
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .field {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .field dt {
+    padding-block-start: 0.15em;
+  }
+}

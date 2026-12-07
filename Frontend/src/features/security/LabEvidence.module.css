@@ -1,0 +1,314 @@
+/* Blueprint 08 §7.4 (evidencia: contenido, pie de 1–2 frases, chips de clasificación de texto con --muted
+   y borde --line, fuente siempre visible; capturas en un marco --surface-2, sin sombras ni filtros;
+   código en Fragment Mono con etiqueta de tipo y "Copiar"; tablas reales que se desplazan dentro de su
+   contenedor), 03 §Componentes visuales (Figure: borde --line, --radius-l, fondo --surface) y "Qué evitar"
+   (sin fuente mono en etiquetas que no son código). Dirección M1 Cianotipo: esquinas vivas y líneas
+   finas, como una lámina con su rótulo. */
+.evidence {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+/* El diagrama ya trae su lámina (Diagram): aquí solo se agrega el pie debajo. */
+.evidence[data-kind='diagram'] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.evidence[data-kind='diagram'] .foot {
+  padding-inline: var(--space-4);
+}
+
+.content {
+  min-inline-size: 0;
+}
+
+.foot {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+.caption {
+  color: var(--ink);
+}
+
+.source {
+  color: var(--muted);
+}
+
+.term {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.foot code,
+.tableWrap code {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+}
+
+.classification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding-inline: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--muted);
+}
+
+/* ---------- Figura ---------- */
+
+.zoom {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: zoom-in;
+  text-align: start;
+}
+
+.image {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.zoomLabel {
+  justify-self: end;
+  color: var(--accent);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (hover: hover) {
+  .zoom:hover .zoomLabel {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* margin: auto centra el modal (el reset de base.css quita el del navegador). */
+.dialog {
+  margin: auto;
+  inline-size: min(100vw - 2 * var(--gutter), 1600px);
+  max-inline-size: none;
+  max-block-size: calc(100vh - 2 * var(--space-5));
+  padding: 0;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Tinta de noche fija (03 §Color, hojas de plano): el mismo velo en ambos temas. */
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--bp-night) 82%, transparent);
+}
+
+.dialogBar {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.dialogTitle {
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+.close {
+  flex: none;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--accent-wash);
+  }
+}
+
+.full {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* En un teléfono, "tamaño completo" mantiene un ancho legible y se recorre dentro del diálogo; la barra
+   con "Cerrar" se queda fija en ambos ejes. */
+@media (max-width: 767px) {
+  .dialogBar {
+    inset-inline-start: 0;
+  }
+
+  .full {
+    inline-size: 56rem;
+    max-inline-size: none;
+  }
+}
+
+/* ---------- Código ---------- */
+
+.code {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+}
+
+.codeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.codeLabel {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-secondary);
+}
+
+.codeMode {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.copyState {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+.copy {
+  min-block-size: 2.25rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: var(--step--1);
+  font-weight: 600;
+  transition: background-color var(--duration-press) var(--ease);
+}
+
+@media (hover: hover) {
+  .copy:hover {
+    background: var(--accent-wash);
+  }
+}
+
+/* Sin desplazamiento horizontal: las líneas largas parten donde haga falta; "Copiar" copia el original. */
+.pre {
+  padding: var(--space-4);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Tabla ---------- */
+
+.tableWrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+/* Con cuatro columnas o más, en móvil la tabla mantiene su ancho y se desplaza dentro del contenedor. */
+.table[data-wide] {
+  min-inline-size: 34rem;
+}
+
+.tableCaption {
+  /* La leyenda no se desplaza con la tabla. */
+  position: sticky;
+  inset-inline-start: 0;
+  padding-block-end: var(--space-3);
+  color: var(--ink);
+  font-size: var(--step-0);
+  font-weight: 600;
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: 0;
+}
+
+.table thead th {
+  border-block-end-color: var(--line-ui);
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
+}

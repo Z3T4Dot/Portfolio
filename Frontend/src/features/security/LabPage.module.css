@@ -1,0 +1,299 @@
+/* Blueprint 08 §7.2 (cabecera arriba; desde 1024 px, índice fijo a la izquierda y capítulos a la derecha),
+   03 §Grid y layout (índice en columnas 1–3; texto en 4–12 a 68ch como máximo; figuras, diagramas y tablas
+   a todo el ancho de su columna), §Espaciado (secciones separadas con espacio, no con cajas; --line solo
+   entre elementos de una lista) y "Qué evitar" (sin eyebrows, sin flechas pegadas a los enlaces). "Lo que
+   viene" lleva la línea fantasma del plano, la convención de lo PLANEADO en la dirección M1 Cianotipo. */
+.lab {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Metadatos como pares etiqueta/valor (03 MetaList), sin " · " entre ellos. */
+.facts {
+  display: grid;
+  max-inline-size: var(--measure);
+}
+
+.fact {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.fact:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.fact dt {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.attribution {
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--line-ui);
+  line-height: var(--leading-secondary);
+}
+
+.attribution code,
+.prose code,
+.points code,
+.limits code,
+.plannedList code {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+}
+
+.navCol {
+  min-inline-size: 0;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.block {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.prose {
+  max-inline-size: var(--measure);
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+/* Alcance: tres listas al mismo peso visual (08 §7.2). "No hecho" es un límite, no un plan. */
+.scope {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.scopeList {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line-ui);
+}
+
+.scopeTitle {
+  font-size: var(--step-0);
+}
+
+.scopeList ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-5);
+  line-height: var(--leading-secondary);
+}
+
+/* ---------- Capítulos ---------- */
+
+.chapter {
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+/* El foco llega aquí desde el índice; no es un control. */
+.chapter:focus {
+  outline: none;
+}
+
+.chapterHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  padding-block-start: var(--space-4);
+  border-block-start: 2px solid var(--line-ui);
+}
+
+.number {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.part {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.partTitle {
+  color: var(--muted);
+  font-size: var(--step-0);
+}
+
+.points {
+  display: grid;
+  gap: var(--space-5);
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+}
+
+.points > li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.pointTitle {
+  font-size: var(--step-0);
+  font-weight: 650;
+}
+
+.limits {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+
+.limits > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+
+/* Marca de lista: un trazo corto (decorativa: el texto manda). */
+.limits > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.8em;
+  inset-inline-start: 0;
+  inline-size: var(--space-3);
+  border-block-start: 2px solid var(--line-ui);
+}
+
+.nextLink {
+  font-weight: 600;
+}
+
+/* ---------- Lo que viene (PLANEADO) ---------- */
+
+.planned {
+  padding-inline-start: var(--space-5);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--muted) 0 28px,
+    transparent 28px 33px,
+    var(--muted) 33px 37px,
+    transparent 37px 42px,
+    var(--muted) 42px 46px,
+    transparent 46px 51px
+  );
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: 2px 100%;
+}
+
+.plannedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.plannedList {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+
+.plannedList > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+
+.plannedList > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.8em;
+  inset-inline-start: 0;
+  inline-size: var(--space-3);
+  border-block-start: 2px solid var(--muted);
+}
+
+/* ---------- Cierre ---------- */
+
+.closing {
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--line);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .fact {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .fact dt {
+    padding-block-start: 0.2em;
+  }
+
+  .scope {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .lab {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--space-8);
+    align-items: start;
+  }
+
+  .header {
+    grid-column: 1 / -1;
+  }
+
+  /* La columna del índice dura toda la página: así su sticky acompaña a los capítulos. */
+  .navCol {
+    grid-column: 1 / span 3;
+    align-self: stretch;
+  }
+
+  .body {
+    grid-column: 4 / -1;
+    gap: var(--space-9);
+  }
+}

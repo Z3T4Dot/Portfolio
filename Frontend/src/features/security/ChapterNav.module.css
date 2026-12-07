@@ -1,0 +1,124 @@
+/* Blueprint 08 §7.3 (índice de capítulos fijo desde 1024 px, desplegable "En esta página" por debajo;
+   estado de cada capítulo en texto pequeño), 03 §Color (el acento marca el elemento activo con una
+   segunda señal: la barra lateral) y §Microinteracciones (resaltado instantáneo). Numeración 1–7 sin
+   ceros a la izquierda: los capítulos son una secuencia real. */
+.desktop {
+  display: none;
+}
+
+.heading {
+  padding-inline-start: var(--space-3);
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-secondary);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 2px solid transparent;
+  color: var(--ink);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+  text-decoration: none;
+}
+
+.link > :last-child {
+  grid-column: 2;
+}
+
+.number {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.link:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.link[aria-current='true'] {
+  border-inline-start-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.link[aria-current='true'] .number {
+  color: var(--accent);
+}
+
+/* ---------- Móvil: desplegable ---------- */
+
+.details {
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  cursor: pointer;
+  font-size: var(--step--1);
+  font-weight: 600;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::after {
+  content: '';
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.details[open] > .summary::after {
+  transform: translateY(15%) rotate(-135deg);
+}
+
+.details[open] > .summary {
+  border-block-end: 1px solid var(--line);
+}
+
+.details .list {
+  padding: var(--space-2) 0;
+}
+
+@media (min-width: 1024px) {
+  .desktop {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-5));
+    display: grid;
+    gap: var(--space-2);
+    max-block-size: calc(100vh - var(--header-height) - var(--space-7));
+    /* Margen interior: el anillo de foco de los enlaces no se recorta con el desplazamiento. */
+    padding: var(--space-1);
+    overflow-y: auto;
+  }
+
+  .mobile {
+    display: none;
+  }
+}

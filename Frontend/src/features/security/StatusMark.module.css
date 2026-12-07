@@ -1,0 +1,45 @@
+/* Blueprint 08 §7.3 y §7.5 (estado de capítulo o de fase: --ok ejecutado, --warn solo metodología; en
+   redacción, sin color de estado) y 03 §Color (el color acompaña al texto y a la forma de la marca:
+   cuadro lleno, mitad o contorno discontinuo). */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-secondary);
+  white-space: nowrap;
+}
+
+.status::before {
+  content: '';
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border: 1.5px solid currentColor;
+}
+
+.status[data-status='executed'] {
+  color: var(--ok);
+}
+
+.status[data-status='executed']::before {
+  background: currentColor;
+}
+
+.status[data-status='methodology-only'] {
+  color: var(--warn);
+}
+
+/* Media marca: lo que existe solo como método escrito. */
+.status[data-status='methodology-only']::before {
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+
+.status[data-status='in-progress'] {
+  color: var(--muted);
+}
+
+.status[data-status='in-progress']::before {
+  border-style: dashed;
+}

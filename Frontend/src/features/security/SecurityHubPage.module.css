@@ -1,0 +1,162 @@
+/* Blueprint 08 §7.1 (hub corto; el lab como entrada de lista, no tarjeta con sombra), 03 §Grid y layout
+   (página estándar, texto a 68ch), §Componentes visuales (CaseRow: toda la fila es un enlace y el hover
+   cambia el fondo a --surface-2) y §Espaciado (secciones separadas con espacio; --line solo entre
+   elementos de una lista). "Lo que viene" lleva la línea fantasma del plano (lo PLANEADO en M1). */
+.page {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.prose {
+  max-inline-size: var(--measure);
+}
+
+/* El lab: una fila de lista, como en /work. */
+.rows {
+  display: grid;
+  max-inline-size: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-3);
+  border-block: 1px solid var(--line);
+  transition: background-color var(--duration-quick) var(--ease);
+}
+
+.row:has(.rowLink:hover) {
+  background: var(--surface-2);
+}
+
+.rowTitle {
+  font-size: var(--step-2);
+}
+
+.rowLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* El área del enlace cubre toda la fila; el foco sigue en el enlace (anillo de base.css). */
+.rowLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.line {
+  max-inline-size: var(--measure-lede);
+}
+
+.meta {
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+.meta div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.meta dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-block-start: var(--space-1);
+}
+
+.links {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+}
+
+.essays {
+  display: grid;
+  max-inline-size: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+
+.essays > li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.essays > li:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.essayTitle {
+  font-size: var(--step-1);
+}
+
+.thesis {
+  color: var(--muted);
+  line-height: var(--leading-secondary);
+}
+
+.planned {
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--muted) 0 28px,
+    transparent 28px 33px,
+    var(--muted) 33px 37px,
+    transparent 37px 42px,
+    var(--muted) 42px 46px,
+    transparent 46px 51px
+  );
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: 2px 100%;
+}
+
+.plannedList {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.plannedList > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+
+.plannedList > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.8em;
+  inset-inline-start: 0;
+  inline-size: var(--space-3);
+  border-block-start: 2px solid var(--muted);
+}
