@@ -1,0 +1,229 @@
+/* Blueprint 03 §Grid y layout (página estándar: contenido en columnas 1–8, notas en 10–12 desde 1024px),
+   §Tipografía (texto a 68ch; h2 al 112 %, h3 al 100 %), §Espaciado (secciones separadas con espacio;
+   --line solo entre elementos de una lista) y dirección M1 Cianotipo: los datos del registro (estado y
+   fechas) van en un cuadro de rótulo, como el de una hoja de plano. El título es una frase, así que usa
+   la escala de h2 para no ocupar media pantalla en móvil. */
+.adr {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  max-inline-size: var(--measure);
+  font-size: var(--step-3);
+  font-stretch: var(--width-h2);
+  line-height: 1.15;
+  view-transition-name: page-title;
+}
+
+.lede {
+  max-inline-size: var(--measure-lede);
+  color: var(--muted);
+  font-size: var(--step-1);
+  line-height: var(--leading-secondary);
+}
+
+/* Cuadro de rótulo: filas separadas por líneas dentro de un marco de trazo fino. */
+/* Las filas comparten las columnas del cuadro (subgrid): los rótulos quedan alineados. */
+.block {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-self: start;
+  max-inline-size: 26rem;
+  border: 1px solid var(--line-ui);
+}
+
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-3);
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--line);
+}
+
+.row dt {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-secondary);
+}
+
+.row dd {
+  margin: 0;
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.section > h2 {
+  font-size: var(--step-2);
+}
+
+.section > p {
+  max-inline-size: var(--measure);
+}
+
+/* La decisión es lo que el lector vino a buscar: un paso más grande que el resto de la prosa. */
+.decision > p {
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.section :where(p, li, dd, dt) > code,
+.path {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+}
+
+.alternatives {
+  display: grid;
+  max-inline-size: var(--measure);
+}
+
+.alternative {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.alternative:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.alternative dt {
+  font-weight: 650;
+}
+
+.alternative dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.pair {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: var(--measure);
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.side > h3 {
+  font-size: var(--step-0);
+  font-weight: 650;
+}
+
+.changes {
+  display: grid;
+  max-inline-size: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+
+.changes > li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.changes > li:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.changeDate {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-secondary);
+}
+
+.links {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+}
+
+.path {
+  font-size: 0.8em;
+}
+
+.closing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--line);
+}
+
+@media (min-width: 768px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .adr {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--space-8);
+    align-items: start;
+  }
+
+  .header,
+  .body,
+  .closing {
+    grid-column: 1 / span 8;
+  }
+
+  .pair {
+    max-inline-size: none;
+  }
+
+  /* El cuadro de rótulo acompaña la lectura en las columnas 10–12, a la altura del título. */
+  .block {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-5));
+    grid-column: 10 / -1;
+    grid-row: 1 / span 2;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+}

@@ -1,0 +1,195 @@
+/* Blueprint 03 §Grid y layout (página estándar: contenido en columnas 1–8; figuras a todo el ancho),
+   §Espaciado (secciones separadas con espacio, --line solo entre elementos de una lista), §Tipografía
+   (números tabulares en tablas y fechas) y §Responsive (sin scroll horizontal de página: una tabla
+   ancha se desplaza dentro de su contenedor). "Lo que viene" lleva la línea fantasma del plano (trazo
+   largo y dos cortos), la convención de lo PLANEADO en la dirección M1 Cianotipo. */
+.page {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.prose {
+  max-inline-size: var(--measure);
+}
+
+.prose code,
+.table td code {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+}
+
+.note {
+  max-inline-size: var(--measure);
+  color: var(--muted);
+}
+
+.wide {
+  min-inline-size: 0;
+}
+
+/* Tablas: reales, con su leyenda; en móvil, la de decisiones se desplaza dentro de este contenedor. Una
+   sombra en el borde avisa que hay más a un lado; las capas `local` la tapan cuando se llega al final. */
+.tableWrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--paper) 40%, transparent) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 40%, transparent) right center / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--ink) 22%, transparent), transparent) left center / 0.75rem 100%
+      no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right center / 0.75rem 100%
+      no-repeat scroll;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  line-height: var(--leading-secondary);
+}
+
+.caption {
+  /* La leyenda no se desplaza con la tabla: queda dentro del ancho visible. */
+  position: sticky;
+  inset-inline-start: 0;
+  max-inline-size: calc(100vw - 2 * var(--gutter));
+  padding-block-end: var(--space-3);
+  color: var(--muted);
+  font-size: var(--step--1);
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: 0;
+}
+
+.table thead th {
+  border-block-end-color: var(--line-ui);
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.decisionsTable {
+  min-inline-size: 38rem;
+}
+
+.number,
+.date {
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.number {
+  color: var(--muted);
+}
+
+.adrTitle {
+  font-weight: 600;
+}
+
+.command {
+  font-weight: 400;
+}
+
+.command code {
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+.checksTable td {
+  max-inline-size: var(--measure);
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.metrics > li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.stale {
+  color: var(--warn);
+  font-size: var(--step--1);
+  line-height: var(--leading-secondary);
+}
+
+/* Lo PLANEADO: línea fantasma vertical a la izquierda, nada de caja ni de relleno de color. */
+.planned {
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--muted) 0 28px,
+    transparent 28px 33px,
+    var(--muted) 33px 37px,
+    transparent 37px 42px,
+    var(--muted) 42px 46px,
+    transparent 46px 51px
+  );
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: 2px 100%;
+}
+
+.plannedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.plannedList {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.plannedList > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+
+/* Marca de lista: un trazo corto en --muted (decorativa: el texto manda). */
+.plannedList > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.8em;
+  inset-inline-start: 0;
+  inline-size: var(--space-3);
+  border-block-start: 2px solid var(--muted);
+}
+
+/* Desde 1024px la tabla de chequeos toma solo el ancho que necesita, como el texto (columnas 1–8). */
+@media (min-width: 1024px) {
+  .checksTable {
+    inline-size: auto;
+    max-inline-size: 100%;
+  }
+}
